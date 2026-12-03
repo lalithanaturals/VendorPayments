@@ -415,7 +415,7 @@
                             <!-- Sort By Dropdown Button -->
                             <div class="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl text-xs">
                                 <span class="text-slate-400 font-medium">Sort By:</span>
-                                <select id="bill-sort-select" onchange="renderBillsTable()" class="bg-transparent font-semibold text-slate-900 dark:text-white border-none focus:outline-none cursor-pointer">
+                                <select id="bill-sort-select" onchange="billSort.key = null; renderBillsTable()" class="bg-transparent font-semibold text-slate-900 dark:text-white border-none focus:outline-none cursor-pointer">
                                     <option value="default">Default</option>
                                     <option value="date-new-old">Date: New to Old</option>
                                     <option value="date-old-new">Date: Old to New</option>
@@ -500,18 +500,18 @@
                             <table class="w-full text-left border-collapse bills-fit">
                                 <thead>
                                     <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
-                                        <th class="p-3.5">Vendor</th>
-                                        <th class="p-3.5">Branch</th>
-                                        <th class="p-3.5 whitespace-nowrap">Invoice No.</th>
-                                        <th class="p-3.5">Brands</th>
-                                        <th class="p-3.5 whitespace-nowrap">Bill Date</th>
-                                        <th class="p-3.5 whitespace-nowrap col-received">Received</th>
-                                        <th class="p-3.5 whitespace-nowrap">Due Date</th>
-                                        <th class="admin-col p-3.5 whitespace-nowrap">Due Status</th>
-                                        <th class="p-3.5 text-right">Amount</th>
-                                        <th class="admin-col p-3.5 text-right">Balance</th>
-                                        <th class="p-3.5 text-center">File</th>
-                                        <th class="admin-col p-3.5 text-center">Status</th>
+                                        <th data-sort="vendor" onclick="sortBillsBy('vendor')" title="Sort by Vendor" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Vendor<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="branch" onclick="sortBillsBy('branch')" title="Sort by Branch" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Branch<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="invoice" onclick="sortBillsBy('invoice')" title="Sort by Invoice No." class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Invoice No.<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="brands" onclick="sortBillsBy('brands')" title="Sort by Brands" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Brands<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="billDate" onclick="sortBillsBy('billDate')" title="Sort by Bill Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Bill Date<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="received" onclick="sortBillsBy('received')" title="Sort by Received" class="col-received p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Received<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="dueDate" onclick="sortBillsBy('dueDate')" title="Sort by Due Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Due Date<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="dueStatus" onclick="sortBillsBy('dueStatus')" title="Sort by Due Status" class="admin-col p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Due Status<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="amount" onclick="sortBillsBy('amount')" title="Sort by Amount" class="text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Amount<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="balance" onclick="sortBillsBy('balance')" title="Sort by Balance" class="admin-col text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Balance<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="file" onclick="sortBillsBy('file')" title="Sort by File" class="text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">File<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="status" onclick="sortBillsBy('status')" title="Sort by Status" class="admin-col text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Status<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
                                         <th class="p-3.5 text-center">Actions</th>
                                     </tr>
                                 </thead>
@@ -1388,7 +1388,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v8.6';
+        const APP_VERSION = 'v8.7';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2047,6 +2047,7 @@
             set('filter-brand', 'all');
             set('filter-invoice', 'all');
             set('bill-sort-select', 'default');
+            billSort = { key: null, dir: 1 };
             set('filter-from-date', '');
             set('filter-to-date', '');
             set('bill-search', '');
@@ -2458,6 +2459,7 @@
             ['filter-vendor-search', 'filter-brand-search', 'filter-from-date', 'filter-to-date', 'bill-search'].forEach(id => set(id, ''));
             ['filter-duedate', 'filter-brand', 'filter-addedby'].forEach(id => set(id, 'all'));
             set('bill-sort-select', 'default');
+            billSort = { key: null, dir: 1 };
             filterVendorDropdown();
             filterBrandDropdown();
             toggleCustomDateRange();
@@ -3235,6 +3237,50 @@
             renderBillsTable();
         }
 
+        // Click a column heading to sort by it; click again to reverse
+        let billSort = { key: null, dir: 1 };
+        function sortBillsBy(key) {
+            if (billSort.key === key) billSort.dir = -billSort.dir;
+            else billSort = { key, dir: 1 };
+            const sel = document.getElementById('bill-sort-select');
+            if (sel) sel.value = 'default';
+            renderBillsTable();
+        }
+        function billColumnComparator(key, dir) {
+            const vName = b => (dbState.vendors.find(v => v.id === b.vendorId)?.name || '').toLowerCase();
+            const txt = (x, y) => String(x || '').localeCompare(String(y || ''), undefined, { numeric: true, sensitivity: 'base' });
+            const today = todayStr();
+            // Due status: most overdue first, then due soonest; paid bills at the end
+            const dueRank = b => getBillBalance(b) <= 0 ? Infinity : (b.dueDate ? daysBetween(today, b.dueDate) : 99999);
+            const get = {
+                vendor: (a, b) => txt(vName(a), vName(b)),
+                branch: (a, b) => txt(a.branch, b.branch),
+                invoice: (a, b) => txt(a.billNo, b.billNo),
+                brands: (a, b) => txt((a.brands || []).join(', '), (b.brands || []).join(', ')),
+                billDate: (a, b) => txt(a.billDate, b.billDate),
+                received: (a, b) => txt(a.receivedDate, b.receivedDate),
+                dueDate: (a, b) => txt(a.dueDate, b.dueDate),
+                dueStatus: (a, b) => { const x = dueRank(a), y = dueRank(b); return x === y ? 0 : (x < y ? -1 : 1); },
+                amount: (a, b) => Number(a.amount) - Number(b.amount),
+                balance: (a, b) => getBillBalance(a) - getBillBalance(b),
+                file: (a, b) => Number(!!(b.photo || b.photoKey)) - Number(!!(a.photo || a.photoKey)),
+                status: (a, b) => Number(getBillBalance(a) <= 0) - Number(getBillBalance(b) <= 0)
+            }[key];
+            if (!get) return () => 0;
+            return (a, b) => get(a, b) * dir || (b.billDate || '').localeCompare(a.billDate || '');
+        }
+        function updateBillSortArrows() {
+            document.querySelectorAll('th[data-sort]').forEach(th => {
+                const on = th.dataset.sort === billSort.key;
+                const arrow = th.querySelector('.sort-arrow');
+                if (!arrow) return;
+                arrow.textContent = on ? (billSort.dir === 1 ? '▲' : '▼') : '↕';
+                arrow.classList.toggle('text-slate-300', !on);
+                arrow.classList.toggle('text-brand-600', on);
+                th.classList.toggle('text-brand-600', on);
+            });
+        }
+
         function renderBillsTable() {
             updateOverdueTabCount();
             const adminView = currentUserRole === 'admin';
@@ -3289,6 +3335,8 @@
             else if (sortVal === 'price-high-low') filtered.sort((a, b) => Number(b.amount) - Number(a.amount));
             else if (sortVal === 'date-old-new') filtered.sort((a, b) => (a.billDate || '').localeCompare(b.billDate || '') || (a.billNo || '').localeCompare(b.billNo || '', undefined, { numeric: true }));
             else filtered.sort((a, b) => (b.billDate || '').localeCompare(a.billDate || ''));
+            if (billSort.key) filtered.sort(billColumnComparator(billSort.key, billSort.dir));
+            updateBillSortArrows();
 
             const countEl = document.getElementById('bills-count');
             if (countEl) countEl.innerText = `${filtered.length} bill${filtered.length === 1 ? '' : 's'} · ` + (adminView
