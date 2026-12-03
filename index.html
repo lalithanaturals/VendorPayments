@@ -123,6 +123,12 @@
         .modal-overlay:not(.hidden) .sheet { animation: sheetUp .34s cubic-bezier(.2, .9, .25, 1); }
         @media (min-width: 640px) { .modal-overlay:not(.hidden) .sheet { animation: popIn .22s ease-out; } }
         .mnav-btn.text-brand-600 svg { animation: navPop .35s ease-out; }
+        /* Sync status: coloured ring behind the LN logo */
+        .sync-ring { box-shadow: 0 0 10px -1px currentColor; transition: background-color .3s ease, box-shadow .3s ease; }
+        .sync-ring.bg-emerald-500 { color: rgba(16,185,129,.55); }
+        .sync-ring.bg-amber-400 { color: rgba(251,191,36,.6); }
+        .sync-ring.bg-rose-500 { color: rgba(244,63,94,.6); }
+        .sync-ring.bg-slate-400 { color: rgba(148,163,184,.5); }
         /* Opening illustration (bill recorded → payment made → logo) */
         #splash svg * { transform-box: fill-box; }
         #splash .sp-paper { fill: #fff; stroke: #e2e8f0; stroke-width: 1.5; }
@@ -310,8 +316,8 @@
           <div class="px-3 md:px-6 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center space-x-2.5 min-w-0">
                 <div id="app-logo" title="Tap to sync · Hold for Admin" class="relative h-9 w-9 shrink-0 select-none cursor-pointer">
-                    <img src="icon-192.png" alt="" class="h-full w-full rounded-xl shadow-md shadow-brand-600/20" draggable="false">
                     <span id="sync-dot" class="hidden"></span>
+                    <img src="icon-192.png" alt="" class="relative z-10 h-full w-full rounded-xl shadow-md shadow-brand-600/20" draggable="false">
                 </div>
                 <div class="min-w-0 flex items-center gap-2">
                     <h1 class="leading-none"><img src="logo.png" alt="Lalitha Naturals" class="h-8 md:h-9 w-auto dark:brightness-110" draggable="false"><span class="sr-only">Lalitha Naturals Payables</span></h1>
@@ -1608,7 +1614,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v9.5';
+        const APP_VERSION = 'v9.6';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -5825,7 +5831,7 @@
             else if (st !== 'busy' && appSettings.pendingBackup) st = 'pending';
             else if (st === 'off') st = 'ok';
             const cls = { ok: 'bg-emerald-500', busy: 'bg-amber-400 animate-pulse', pending: 'bg-amber-400', offline: 'bg-slate-400', error: 'bg-rose-500' }[st];
-            dot.className = 'absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full ring-2 ring-white dark:ring-slate-900 ' + (cls || 'hidden');
+            dot.className = 'sync-ring absolute -inset-[3px] z-0 rounded-[14px] ' + (cls || 'hidden');
             dot.title = { ok: 'All devices in sync', busy: 'Syncing...', pending: 'Changes waiting to sync', offline: 'Offline', error: 'Sync problem – see Settings' }[st] || '';
         }
 
