@@ -68,7 +68,8 @@
         html.skin-glass { --brand-50: 239 246 255; --brand-100: 219 234 254; --brand-200: 191 219 254; --brand-300: 147 197 253; --brand-400: 96 165 250; --brand-500: 59 130 246; --brand-600: 37 99 235; --brand-700: 29 78 216; --brand-800: 30 64 175; --brand-900: 30 58 138; --brand-950: 23 37 84; }
         .seg button.on { background: rgb(var(--brand-600)); color: #fff; }
         /* ---------- Liquid Glass theme ---------- */
-        html.skin-glass body { background: radial-gradient(1200px 700px at 10% -10%, #c7d2fe 0%, transparent 60%), radial-gradient(900px 600px at 110% 10%, #a5f3fc 0%, transparent 55%), radial-gradient(900px 700px at 50% 120%, #fbcfe8 0%, transparent 60%), linear-gradient(160deg, #eef2ff 0%, #f0f9ff 50%, #fdf4ff 100%) fixed !important; }
+        html.skin-glass body { background: radial-gradient(900px 600px at 0% 0%, #a5b4fc 0%, transparent 55%), radial-gradient(800px 600px at 100% 20%, #67e8f9 0%, transparent 55%), radial-gradient(800px 700px at 30% 100%, #f9a8d4 0%, transparent 60%), radial-gradient(600px 500px at 90% 90%, #c4b5fd 0%, transparent 60%), linear-gradient(160deg, #e0e7ff 0%, #e0f2fe 50%, #fae8ff 100%) !important; }
+        html.skin-glass #app { background: transparent !important; }
         html.dark.skin-glass body { background: radial-gradient(1200px 700px at 10% -10%, #312e81 0%, transparent 60%), radial-gradient(900px 600px at 110% 10%, #155e75 0%, transparent 55%), radial-gradient(900px 700px at 50% 120%, #701a75 0%, transparent 60%), linear-gradient(160deg, #0b1020 0%, #0f172a 60%, #1e1b4b 100%) fixed !important; }
         html.skin-glass main { background: transparent !important; }
         html.skin-glass header, html.skin-glass aside, html.skin-glass nav.fixed,
@@ -87,6 +88,12 @@
         html.skin-glass:not(.dark) .bg-slate-100, html.skin-glass:not(.dark) .bg-slate-50 { background-color: rgba(255,255,255,.5) !important; }
         html.dark.skin-glass [class*="dark:bg-slate-800"]:not(.rounded-2xl):not(.sheet), html.dark.skin-glass [class*="dark:bg-slate-950"] { background-color: rgba(15,23,42,.55) !important; }
         html.skin-glass .modal-overlay { background: rgba(15,23,42,.25) !important; }
+        html.skin-glass nav.fixed { background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.9)) !important; }
+        html.dark.skin-glass nav.fixed { background: linear-gradient(180deg, rgba(15,23,42,.82), rgba(15,23,42,.92)) !important; }
+        html.skin-glass:not(.dark) .swipe-card, html.skin-glass:not(.dark) .divide-y > .bg-white, html.skin-glass:not(.dark) #vendor-list-container > div { background-color: rgba(255,255,255,.28) !important; }
+        html.dark.skin-glass .swipe-card, html.dark.skin-glass #vendor-list-container > div { background-color: rgba(15,23,42,.3) !important; }
+        html.skin-glass .divide-y > * { border-color: rgba(255,255,255,.55) !important; }
+        html.dark.skin-glass .divide-y > * { border-color: rgba(255,255,255,.08) !important; }
         html.skin-glass .bg-brand-600 { background-image: linear-gradient(135deg, rgb(var(--brand-500)), rgb(var(--brand-700))); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px -6px rgb(var(--brand-600) / .6); }
         html.skin-glass .rounded-2xl.shadow-sm:hover { transform: translateY(-1px); }
         html.skin-glass tbody tr:hover { background-color: rgba(255,255,255,.35) !important; }
@@ -1483,7 +1490,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v9.3';
+        const APP_VERSION = 'v9.4';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
