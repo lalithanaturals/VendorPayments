@@ -400,95 +400,64 @@
                         <button onclick="setBillTab('overdue')" id="bill-tab-overdue" class="pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">Overdue</button>
                     </div>
 
-                    <!-- Filter & Sort Action Bar -->
-                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-3">
-                        <div class="relative w-full">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                            <input type="search" id="bill-search" oninput="renderBillsTable()" placeholder="Search vendor, bill no, amount, note..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-2 w-full">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <!-- Filter Toggle Button -->
-                            <button onclick="toggleFilterPanel()" class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:text-brand-600 text-xs font-semibold transition cursor-pointer">
-                                <i data-lucide="filter" class="w-4 h-4"></i>
-                                <span>Filter</span>
+                    <!-- Search + Filter bar (filters open inside the same card) -->
+                    <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 min-w-0">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                                <input type="search" id="bill-search" oninput="renderBillsTable()" placeholder="Search vendor, bill no, amount, note..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                            </div>
+                            <button onclick="toggleFilterPanel()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:text-brand-600 text-xs font-semibold transition cursor-pointer">
+                                <i data-lucide="filter" class="w-4 h-4"></i><span>Filter</span><span id="filter-count" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold leading-[18px] text-center"></span>
                             </button>
+                            <button onclick="clearAllFilters()" class="shrink-0 text-xs font-semibold text-rose-500 hover:underline cursor-pointer py-2 px-1">Clear</button>
+                        </div>
 
-                            <!-- Sort By Dropdown Button -->
-                            <div class="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl text-xs">
-                                <span class="text-slate-400 font-medium">Sort By:</span>
-                                <select id="bill-sort-select" onchange="billSort.key = null; renderBillsTable()" class="bg-transparent font-semibold text-slate-900 dark:text-white border-none focus:outline-none cursor-pointer">
-                                    <option value="default">Default</option>
-                                    <option value="date-new-old">Date: New to Old</option>
-                                    <option value="date-old-new">Date: Old to New</option>
-                                    <option value="price-low-high">Price: Low to High</option>
-                                    <option value="price-high-low">Price: High to Low</option>
+                        <!-- Filter Panel (Collapsible) -->
+                        <div id="filter-panel" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Branch</label>
+                                <select id="bill-branch-filter" onchange="setBranch(this.value)" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Due Date</label>
+                                <select id="filter-duedate" onchange="toggleCustomDateRange()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
+                                    <option value="all">All Due Dates</option>
+                                    <option value="today">Today</option>
+                                    <option value="tomorrow">Tomorrow</option>
+                                    <option value="2days">In 2 Days</option>
+                                    <option value="custom">Custom Date Range</option>
                                 </select>
                             </div>
-                        </div>
-
-                            <select id="bill-branch-filter" onchange="setBranch(this.value)" aria-label="Branch" class="px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"></select>
-                        <button onclick="clearAllFilters()" class="text-xs font-semibold text-rose-500 hover:underline cursor-pointer py-2">Clear Filters</button>
-                        </div>
-                    </div>
-
-                    <!-- Advanced Filter Panel (Collapsible) -->
-                    <div id="filter-panel" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        
-                        <!-- 1. Due Date Filter -->
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Due Date</label>
-                            <select id="filter-duedate" onchange="toggleCustomDateRange()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
-                                <option value="all">All Due Dates</option>
-                                <option value="today">Today</option>
-                                <option value="tomorrow">Tomorrow</option>
-                                <option value="2days">In 2 Days</option>
-                                <option value="custom">Custom Date Range</option>
-                            </select>
-                        </div>
-
-                        <!-- Custom Date Range Sub-inputs -->
-                        <div id="custom-date-box" class="hidden col-span-1 sm:col-span-2 flex items-center space-x-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-xl text-[11px]">
-                            <span class="text-slate-400">From:</span>
-                            <input type="date" id="filter-from-date" onchange="renderBillsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
-                            <span class="text-slate-400">To:</span>
-                            <input type="date" id="filter-to-date" onchange="renderBillsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
-                        </div>
-
-                        <!-- 2. Vendor Name (Searchable Dropdown) -->
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Vendor Name</label>
-                            <div class="space-y-1.5">
-                                <input type="text" id="filter-vendor-search" oninput="filterVendorDropdown()" placeholder="Search vendor..." class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px] border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
-                                <select id="filter-vendor" onchange="refreshVendorScopedFilters(); renderBillsTable()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Vendor</label>
+                                <select id="filter-vendor" onchange="refreshVendorScopedFilters(); renderBillsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
                                     <option value="all">All Vendors</option>
                                 </select>
                             </div>
-                        </div>
-
-                        <!-- 3. Brand Name (Searchable Dropdown) -->
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Brand Name</label>
-                            <div class="space-y-1.5">
-                                <input type="text" id="filter-brand-search" oninput="filterBrandDropdown()" placeholder="Search brand..." class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px] border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
-                                <select id="filter-brand" onchange="renderBillsTable()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Brand</label>
+                                <select id="filter-brand" onchange="renderBillsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
                                     <option value="all">All Brands</option>
                                 </select>
                             </div>
-                        </div>
-
-                        <!-- 4. Invoice Number (Alphabetically Sorted Dropdown with Search) -->
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Invoice Number</label>
-                            <select id="filter-invoice" onchange="renderBillsTable()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
-                                <option value="all">All Invoices</option>
-                            </select>
-                        </div>
-
-                        <!-- 5. Added by -->
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Added by</label>
-                            <select id="filter-addedby" onchange="renderBillsTable()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">Anyone</option></select>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Invoice No.</label>
+                                <select id="filter-invoice" onchange="renderBillsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
+                                    <option value="all">All Invoices</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Added by</label>
+                                <select id="filter-addedby" onchange="renderBillsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">Anyone</option></select>
+                            </div>
+                            <!-- Custom due-date range (shown when "Custom Date Range" is picked) -->
+                            <div id="custom-date-box" class="hidden col-span-2 sm:col-span-3 lg:col-span-6 items-center gap-2 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg text-[11px]">
+                                <span class="text-slate-400">Due from:</span>
+                                <input type="date" id="filter-from-date" onchange="renderBillsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
+                                <span class="text-slate-400">To:</span>
+                                <input type="date" id="filter-to-date" onchange="renderBillsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
+                            </div>
                         </div>
                     </div>
 
@@ -1390,7 +1359,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v8.7';
+        const APP_VERSION = 'v8.8';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2049,8 +2018,8 @@
             set('filter-brand-search', '');
             set('filter-brand', 'all');
             set('filter-invoice', 'all');
-            set('bill-sort-select', 'default');
             billSort = { key: null, dir: 1 };
+            if (currentBranch !== 'all') setBranch('all');
             set('filter-from-date', '');
             set('filter-to-date', '');
             set('bill-search', '');
@@ -3349,7 +3318,18 @@
             });
         }
 
+        function updateFilterCount() {
+            const el = document.getElementById('filter-count');
+            if (!el) return;
+            const v = id => document.getElementById(id)?.value;
+            const n = [currentBranch !== 'all', (v('filter-duedate') || 'all') !== 'all', (v('filter-vendor') || 'all') !== 'all',
+                (v('filter-brand') || 'all') !== 'all', (v('filter-invoice') || 'all') !== 'all', (v('filter-addedby') || 'all') !== 'all'].filter(Boolean).length;
+            el.textContent = n;
+            el.classList.toggle('hidden', !n);
+        }
+
         function renderBillsTable() {
+            updateFilterCount();
             updateOverdueTabCount();
             const adminView = currentUserRole === 'admin';
             const dueDateFilter = document.getElementById('filter-duedate')?.value || 'all';
