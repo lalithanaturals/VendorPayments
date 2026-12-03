@@ -117,6 +117,25 @@
         table.bills-fit th:last-child, table.bills-fit td:last-child { padding-right: 14px; }
         table.bills-fit td.col-vendor { min-width: 150px; max-width: 240px; overflow-wrap: anywhere; }
         @media (max-width: 1535px) { table.bills-fit .col-received { display: none; } }
+        /* Other tables fit their box – long text wraps instead of scrolling sideways */
+        table.fit th, table.fit td { padding: 9px 7px; overflow-wrap: anywhere; }
+        table.fit th:first-child, table.fit td:first-child { padding-left: 14px; }
+        table.fit th:last-child, table.fit td:last-child { padding-right: 14px; }
+        table.fit th { font-size: 10px; }
+        table.bills-fit td, table.bills-fit th { overflow-wrap: anywhere; }
+        .sort-arrow { white-space: nowrap; }
+
+        /* Smooth hover effects */
+        button, a, select, input, textarea, label { transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .15s ease, opacity .2s ease; }
+        tbody tr { transition: background-color .18s ease; }
+        .rounded-2xl.shadow-sm { transition: box-shadow .25s ease, border-color .25s ease; }
+        .rounded-2xl.shadow-sm:hover { box-shadow: 0 12px 28px -14px rgba(15, 23, 42, .22), 0 2px 6px -2px rgba(15, 23, 42, .06); }
+        .dark .rounded-2xl.shadow-sm:hover { box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .6); }
+        button.rounded-xl:not(:disabled):hover, a.rounded-xl:hover, button.rounded-lg:not(:disabled):hover { box-shadow: 0 6px 14px -6px rgba(15, 23, 42, .25); transform: translateY(-1px); }
+        button.rounded-xl:not(:disabled):active, a.rounded-xl:active, button.rounded-lg:not(:disabled):active { transform: translateY(0) scale(.98); box-shadow: none; }
+        #vendor-list-container > div:hover { box-shadow: inset 0 0 0 1px rgba(22, 163, 74, .12); }
+        th[data-sort]:hover, th[data-col]:hover { color: #16a34a; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
     </style>
 </head>
 <body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200 flex flex-col">
@@ -294,9 +313,9 @@
                             <h3 class="font-bold text-sm text-slate-900 dark:text-white scroll-mt-4" id="dashboard-table-title">All Unpaid Bills</h3>
                             <button onclick="resetDashboardFilter()" id="reset-filter-btn" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline hidden cursor-pointer py-2">Show All Due</button>
                         </div>
-                        <div id="dashboard-bills-cards" class="md:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
-                        <div class="hidden md:block overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                        <div id="dashboard-bills-cards" class="lg:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
+                        <div class="hidden lg:block">
+                            <table class="fit w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
                                         <th class="p-3.5">Vendor</th>
@@ -334,7 +353,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
                         <div>
                             <h2 class="text-xl font-bold text-slate-900 dark:text-white">Vendors & Ledgers</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Manage vendor profiles, filter by vendor and brand, and download reports.</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Manage vendor profiles, view ledgers by branch and brand, and download reports.</p>
                         </div>
                         <button onclick="openModal('vendorModal')" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
@@ -356,22 +375,15 @@
                                     <option value="all">All Vendors</option>
                                 </select>
                             </div>
-                            <!-- Brand Name Filter Dropdown -->
-                            <div class="flex items-center space-x-1.5 min-w-0">
-                                <span class="hidden sm:inline text-xs text-slate-400 font-medium whitespace-nowrap">Brand:</span>
-                                <select id="vendor-filter-brand" onchange="renderVendorList()" class="w-full sm:w-auto px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
-                                    <option value="all">All Brands</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-72 lg:h-[630px] overflow-hidden">
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-72 xl:h-[630px] overflow-hidden">
                             <div id="vendor-list-container" class="flex-1 divide-y divide-slate-100 dark:divide-slate-800 overflow-y-auto"></div>
                         </div>
 
-                        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[480px] lg:h-[630px] overflow-hidden scroll-mt-4">
+                        <div class="xl:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[480px] xl:h-[630px] overflow-hidden scroll-mt-4">
                             <div id="vendor-ledger-view" class="flex flex-col h-full">
                                 <div class="flex-1 flex items-center justify-center text-slate-400 text-xs">Select a vendor to view ledger</div>
                             </div>
@@ -471,18 +483,18 @@
                             <table class="w-full text-left border-collapse bills-fit">
                                 <thead>
                                     <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
-                                        <th data-sort="vendor" onclick="sortBillsBy('vendor')" title="Sort by Vendor" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Vendor<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="branch" onclick="sortBillsBy('branch')" title="Sort by Branch" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Branch<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="invoice" onclick="sortBillsBy('invoice')" title="Sort by Invoice No." class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Invoice No.<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="brands" onclick="sortBillsBy('brands')" title="Sort by Brands" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Brands<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="billDate" onclick="sortBillsBy('billDate')" title="Sort by Bill Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Bill Date<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="received" onclick="sortBillsBy('received')" title="Sort by Received" class="col-received p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Received<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="dueDate" onclick="sortBillsBy('dueDate')" title="Sort by Due Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Due Date<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="dueStatus" onclick="sortBillsBy('dueStatus')" title="Sort by Due Status" class="admin-col p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Due Status<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="amount" onclick="sortBillsBy('amount')" title="Sort by Amount" class="text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Amount<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="balance" onclick="sortBillsBy('balance')" title="Sort by Balance" class="admin-col text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Balance<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="file" onclick="sortBillsBy('file')" title="Sort by File" class="text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">File<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
-                                        <th data-sort="status" onclick="sortBillsBy('status')" title="Sort by Status" class="admin-col text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span class="whitespace-nowrap">Status<span class="sort-arrow ml-1 text-slate-300">↕</span></span></th>
+                                        <th data-sort="vendor" onclick="sortBillsBy('vendor')" title="Sort by Vendor" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Vendor&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="branch" onclick="sortBillsBy('branch')" title="Sort by Branch" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Branch&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="invoice" onclick="sortBillsBy('invoice')" title="Sort by Invoice No." class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Invoice No.&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="brands" onclick="sortBillsBy('brands')" title="Sort by Brands" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Brands&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="billDate" onclick="sortBillsBy('billDate')" title="Sort by Bill Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Bill Date&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="received" onclick="sortBillsBy('received')" title="Sort by Received" class="col-received p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Received&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="dueDate" onclick="sortBillsBy('dueDate')" title="Sort by Due Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Due Date&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="dueStatus" onclick="sortBillsBy('dueStatus')" title="Sort by Due Status" class="admin-col p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Due Status&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="amount" onclick="sortBillsBy('amount')" title="Sort by Amount" class="text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Amount&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="balance" onclick="sortBillsBy('balance')" title="Sort by Balance" class="admin-col text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Balance&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="file" onclick="sortBillsBy('file')" title="Sort by File" class="text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>File&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="status" onclick="sortBillsBy('status')" title="Sort by Status" class="admin-col text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Status&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
                                         <th class="p-3.5 text-center">Actions</th>
                                     </tr>
                                 </thead>
@@ -521,9 +533,9 @@
                     </div>
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                        <div id="credits-cards" class="md:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
-                        <div class="hidden md:block overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                        <div id="credits-cards" class="lg:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
+                        <div class="hidden lg:block">
+                            <table class="fit w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
                                         <th class="p-3.5">Date</th>
@@ -562,9 +574,9 @@
                     </div>
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-                        <div id="payments-cards" class="md:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
-                        <div class="hidden md:block overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                        <div id="payments-cards" class="lg:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
+                        <div class="hidden lg:block">
+                            <table class="fit w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
                                         <th class="p-3.5">Date</th>
@@ -1359,7 +1371,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v8.8';
+        const APP_VERSION = 'v8.9';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1385,6 +1397,7 @@
         let selectedVendorIdForLedger = null;
         let ledgerFromDate = '';
         let ledgerBrand = 'all';   // brand filter inside one vendor's ledger
+        let ledgerBranch = 'all';  // branch filter inside one vendor's ledger ('__none__' = bills with no branch)
         let ledgerToDate = '';
         let currentBillTab = 'all';
         let currentUserRole = 'user';
@@ -2815,7 +2828,7 @@
         function renderVendorList() {
             const search = document.getElementById('vendor-search').value.toLowerCase().trim();
             const vendorNameFilter = document.getElementById('vendor-filter-name').value;
-            const brandFilter = document.getElementById('vendor-filter-brand').value;
+            const brandFilter = document.getElementById('vendor-filter-brand')?.value || 'all';
             const container = document.getElementById('vendor-list-container');
 
             let filtered = dbState.vendors.filter(v => {
@@ -2864,6 +2877,7 @@
                         <div class="flex flex-wrap gap-1 mt-1.5">
                             ${vendorBrands.length > 0 ? vendorBrands.map(b => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[9px] font-medium text-slate-600 dark:text-slate-300">${esc(b)}</span>`).join('') : '<span class="text-[9px] text-slate-400">No brand tagged</span>'}
                         </div>
+                        ${isAdmin() && out > 0 ? `<p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">${vendorBranchOutstanding(v.id).rows.filter(r => r.amount).map(r => `${esc(r.short)} <b class="text-slate-700 dark:text-slate-200">${formatCurrency(r.amount)}</b>`).join(' · ')}</p>` : ''}
                     </div>
                 `;
             }).join('');
@@ -2872,10 +2886,10 @@
         }
 
         function selectVendorForLedger(id) {
-            if (id !== selectedVendorIdForLedger) ledgerBrand = 'all';
+            if (id !== selectedVendorIdForLedger) { ledgerBrand = 'all'; ledgerBranch = 'all'; }
             selectedVendorIdForLedger = id;
             renderVendorList();
-            if (window.innerWidth < 1024) {
+            if (window.innerWidth < 1280) {
                 document.getElementById('vendor-ledger-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }
@@ -2884,6 +2898,36 @@
             const set = new Set();
             dbState.bills.forEach(b => { if (b.vendorId === vendorId) (b.brands || []).forEach(x => x && set.add(x)); });
             return [...set].sort((a, b) => a.localeCompare(b));
+        }
+        // Outstanding per branch (unpaid bill balances) + anything not tied to a bill (opening balance, on-account payments)
+        function vendorBranchOutstanding(vendorId) {
+            const total = getVendorOutstanding(vendorId);
+            const map = new Map();
+            dbState.bills.filter(b => b.vendorId === vendorId).forEach(b => {
+                const k = b.branch || '__none__';
+                map.set(k, money((map.get(k) || 0) + Math.max(0, getBillBalance(b))));
+            });
+            const order = [...dbState.branches, ...[...map.keys()].filter(k => !dbState.branches.includes(k))];
+            const rows = order.filter(k => map.has(k) && (map.get(k) !== 0 || k !== '__none__')).map(k => ({ label: branchLabel(k), short: k === '__none__' ? 'No branch' : (branchShort(k) || k), amount: map.get(k) }));
+            const other = money(total - rows.reduce((s, r) => s + r.amount, 0));
+            if (Math.abs(other) >= 0.01) { const l = other < 0 ? 'Advance paid' : 'Opening / on account'; rows.push({ label: l, short: l, amount: other }); }
+            return { rows, total };
+        }
+        function vendorBranchList(vendorId) {
+            const set = new Set(dbState.bills.filter(b => b.vendorId === vendorId).map(b => b.branch || '__none__'));
+            const named = dbState.branches.filter(b => set.has(b));
+            [...set].forEach(b => { if (b !== '__none__' && !named.includes(b)) named.push(b); });
+            return set.has('__none__') ? [...named, '__none__'] : named;
+        }
+        function branchLabel(b) { return b === '__none__' || !b ? 'No branch' : b; }
+        function billMatchesLedger(b, brand = ledgerBrand, branch = ledgerBranch) {
+            if (brand !== 'all' && !(b.brands || []).includes(brand)) return false;
+            if (branch !== 'all' && (b.branch || '__none__') !== branch) return false;
+            return true;
+        }
+        function setLedgerBranch(v) {
+            ledgerBranch = v || 'all';
+            renderVendorLedger();
         }
         function setLedgerBrand(v) {
             ledgerBrand = v || 'all';
@@ -2901,12 +2945,12 @@
         function billCols(bill) {
             return bill ? { branch: bill.branch || '', invoice: bill.billNo, brands: (bill.brands || []).join(', ') } : { branch: '', invoice: '', brands: '' };
         }
-        function buildVendorTxns(vendor, brand = 'all') {
+        function buildVendorTxns(vendor, brand = 'all', branch = 'all') {
             const rawTxns = [];
             const ob = Number(vendor.openingBalance || 0);
-            // With a brand picked: only that brand's bills, and the payments / credit notes made against those bills
-            const byBrand = brand && brand !== 'all';
-            const brandBillIds = byBrand ? new Set(dbState.bills.filter(b => b.vendorId === vendor.id && (b.brands || []).includes(brand)).map(b => b.id)) : null;
+            // With a brand / branch picked: only those bills, and the payments / credit notes made against those bills
+            const byBrand = (brand && brand !== 'all') || (branch && branch !== 'all');
+            const brandBillIds = byBrand ? new Set(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b, brand || 'all', branch || 'all')).map(b => b.id)) : null;
             if (ob !== 0 && !byBrand) {
                 rawTxns.push({ date: '', sortKey: '0000-00-00', desc: 'Opening Balance', debit: ob > 0 ? ob : 0, credit: ob < 0 ? Math.abs(ob) : 0 });
             }
@@ -2929,8 +2973,8 @@
         }
 
         // Applies the From/To filter and adds a "Balance brought forward" line
-        function ledgerRowsForPeriod(vendor, from, to, brand = ledgerBrand) {
-            const all = buildVendorTxns(vendor, brand);
+        function ledgerRowsForPeriod(vendor, from, to, brand = ledgerBrand, branch = ledgerBranch) {
+            const all = buildVendorTxns(vendor, brand, branch);
             if (!from && !to) return all;
             const rows = [];
             let bf = 0, hasBf = false;
@@ -2957,19 +3001,23 @@
             if (!adminView) { view.innerHTML = managerVendorCard(vendor); refreshIcons(); return; }
             const brands = vendorBrands(vendor.id);
             if (ledgerBrand !== 'all' && !brands.includes(ledgerBrand)) ledgerBrand = 'all';
-            const byBrand = ledgerBrand !== 'all';
+            const branches = vendorBranchList(vendor.id);
+            if (ledgerBranch !== 'all' && !branches.includes(ledgerBranch)) ledgerBranch = 'all';
+            const byBrand = ledgerBrand !== 'all' || ledgerBranch !== 'all';
+            const filterName = [ledgerBranch !== 'all' ? branchShort(branchLabel(ledgerBranch)) || branchLabel(ledgerBranch) : '', ledgerBrand !== 'all' ? ledgerBrand : ''].filter(Boolean).join(' · ');
             const displayTxns = ledgerRowsForPeriod(vendor, ledgerFromDate, ledgerToDate);
             const closing = byBrand
-                ? money(dbState.bills.filter(b => b.vendorId === vendor.id && (b.brands || []).includes(ledgerBrand)).reduce((s, b) => s + Math.max(0, getBillBalance(b)), 0))
+                ? money(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b)).reduce((s, b) => s + Math.max(0, getBillBalance(b)), 0))
                 : getVendorOutstanding(vendor.id);
+            const split = vendorBranchOutstanding(vendor.id);
 
             const rows = displayTxns.map(t => `
                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(t.date || '')}">${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
-                    <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.branch ? esc(t.branch) : '-'}</td>
-                    <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.invoice ? '#' + esc(t.invoice) : '-'}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap" title="${esc(t.branch || '')}">${t.branch ? esc(branchShort(t.branch)) : '-'}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-300">${t.invoice ? '#' + esc(t.invoice) : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
-                    <td class="p-3 text-slate-900 dark:text-white font-medium min-w-[160px]">${esc(t.desc)}</td>
+                    <td class="p-3 text-slate-900 dark:text-white font-medium">${esc(t.desc)}</td>
                     <td class="p-3 text-right text-slate-900 dark:text-white whitespace-nowrap">${t.debit ? formatCurrency(t.debit) : '-'}</td>
                     <td class="p-3 text-right text-emerald-600 whitespace-nowrap">${t.credit ? formatCurrency(t.credit) : '-'}</td>
                     <td class="p-3 text-right font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</td>
@@ -2992,12 +3040,19 @@
                                 <a href="https://wa.me/${esc((vendor.phone.replace(/[^0-9]/g, '').length === 10 ? '91' : '') + vendor.phone.replace(/[^0-9]/g, ''))}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold"><i data-lucide="message-circle" class="w-3 h-3"></i>WhatsApp</a>
                             </div>` : ''}
                         </div>
-                        <div class="text-right shrink-0">
-                            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Outstanding${byBrand ? ' · ' + esc(ledgerBrand) : ''}</p>
-                            <p class="font-bold text-sm ${closing > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCurrency(closing)}</p>
+                        <div class="shrink-0 min-w-[170px] rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 px-3 py-2 text-[11px]">
+                            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Outstanding</p>
+                            ${byBrand ? `<div class="flex justify-between gap-3 mb-1 pb-1 border-b border-slate-200 dark:border-slate-700"><span class="text-brand-700 dark:text-brand-300 font-semibold truncate max-w-[110px]" title="${esc(filterName)}">${esc(filterName)}</span><span class="font-bold ${closing > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCurrency(closing)}</span></div>` : ''}
+                            ${split.rows.map(r => `<div class="flex justify-between gap-3"><span class="text-slate-500 dark:text-slate-400" title="${esc(r.label)}">${esc(r.short)}</span><span class="font-semibold text-slate-800 dark:text-slate-100">${formatCurrency(r.amount)}</span></div>`).join('')}
+                            <div class="flex justify-between gap-3 mt-1 pt-1 border-t border-slate-200 dark:border-slate-700"><span class="font-bold text-slate-700 dark:text-slate-200">Total</span><span class="font-bold text-sm ${split.total > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCurrency(split.total)}</span></div>
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        ${branches.length ? `<label class="flex items-center gap-1.5 ${ledgerBranch !== 'all' ? 'bg-brand-50 dark:bg-brand-950/40 ring-1 ring-brand-500' : 'bg-slate-100 dark:bg-slate-800'} px-2.5 py-1.5 rounded-xl text-[11px]">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-400"></i><span class="text-slate-400">Branch:</span>
+                            <select id="ledger-branch" onchange="setLedgerBranch(this.value)" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] font-semibold focus:outline-none cursor-pointer max-w-[160px]">
+                                <option value="all">All branches</option>${branches.map(x => `<option value="${esc(x)}" ${x === ledgerBranch ? 'selected' : ''}>${esc(branchLabel(x))}</option>`).join('')}
+                            </select></label>` : ''}
                         ${brands.length ? `<label class="flex items-center gap-1.5 ${byBrand ? 'bg-brand-50 dark:bg-brand-950/40 ring-1 ring-brand-500' : 'bg-slate-100 dark:bg-slate-800'} px-2.5 py-1.5 rounded-xl text-[11px]">
                             <i data-lucide="tag" class="w-3.5 h-3.5 text-slate-400"></i><span class="text-slate-400">Brand:</span>
                             <select id="ledger-brand" onchange="setLedgerBrand(this.value)" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] font-semibold focus:outline-none cursor-pointer max-w-[160px]">
@@ -3015,8 +3070,15 @@
                         <button onclick="checkAdminAction(downloadAllVendorsMultiSheetExcel)" title="Download All Vendors (Multi-Sheet Excel)" class="px-3 py-1.5 rounded-xl ${adminView ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : btnCls} text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer">${lockIcon || '<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>'}<span>All Vendors Excel</span></button>
                     </div>
                 </div>
-                <div class="flex-1 overflow-auto">
-                    <table class="w-full text-left border-collapse text-xs">
+                <div class="sm:hidden flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                    ${displayTxns.length ? displayTxns.map(t => `
+                    <div class="px-4 py-3 text-xs">
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${esc(t.desc)}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
+                        <div class="flex justify-between gap-3 mt-0.5 text-[11px] text-slate-500"><span>${t.date ? formatDateDDMMYYYY(t.date) : '—'}${t.branch ? ' · ' + esc(branchShort(t.branch)) : ''}${t.invoice ? ' · #' + esc(t.invoice) : ''}${t.brands ? ' · ' + esc(t.brands) : ''}</span><span class="whitespace-nowrap ${t.credit ? 'text-emerald-600' : ''}">${t.debit ? '+' + formatCurrency(t.debit) : '−' + formatCurrency(t.credit)}</span></div>
+                    </div>`).join('') : `<p class="p-6 text-center text-slate-400 text-xs">No transactions in the selected range</p>`}
+                </div>
+                <div class="hidden sm:block flex-1 overflow-y-auto overflow-x-hidden">
+                    <table class="fit w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
                                 <th class="p-3 whitespace-nowrap">Date</th>
@@ -3030,7 +3092,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            ${rows || `<tr><td colspan="8" class="p-6 text-center text-slate-400">${byBrand ? 'No ' + esc(ledgerBrand) + ' entries in the selected date range' : 'No transactions recorded in the selected date range'}</td></tr>`}
+                            ${rows || `<tr><td colspan="8" class="p-6 text-center text-slate-400">${byBrand ? 'No ' + esc(filterName) + ' entries in the selected date range' : 'No transactions recorded in the selected date range'}</td></tr>`}
                         </tbody>
                     </table>
                 </div>
@@ -3046,7 +3108,7 @@
         }
 
         function periodLabel() {
-            return `${ledgerFromDate ? formatDateDDMMYYYY(ledgerFromDate) : 'Beginning'} to ${ledgerToDate ? formatDateDDMMYYYY(ledgerToDate) : 'Today'}${ledgerBrand !== 'all' ? ' · Brand: ' + ledgerBrand : ''}`;
+            return `${ledgerFromDate ? formatDateDDMMYYYY(ledgerFromDate) : 'Beginning'} to ${ledgerToDate ? formatDateDDMMYYYY(ledgerToDate) : 'Today'}${ledgerBranch !== 'all' ? ' · Branch: ' + branchLabel(ledgerBranch) : ''}${ledgerBrand !== 'all' ? ' · Brand: ' + ledgerBrand : ''}`;
         }
 
         function safeFileName(s) { return String(s).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'Vendor'; }
@@ -3247,8 +3309,8 @@
                 if (/^actions?$/i.test(label)) return;
                 th.dataset.col = i;
                 th.title = 'Sort by ' + label;
-                th.classList.add('cursor-pointer', 'select-none', 'whitespace-nowrap');
-                th.insertAdjacentHTML('beforeend', '<span class="sort-arrow ml-1 text-slate-300">↕</span>');
+                th.classList.add('cursor-pointer', 'select-none');
+                th.insertAdjacentHTML('beforeend', '&nbsp;<span class="sort-arrow text-slate-300">↕</span>');
                 th.addEventListener('click', () => {
                     const st = tableSorts[key];
                     tableSorts[key] = st && st.col === i ? { col: i, dir: -st.dir } : { col: i, dir: 1 };
@@ -3418,8 +3480,8 @@
             tbody.innerHTML = rowData.map(r => `
                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40" data-kind="bill" data-id="${r.b.id}">
                     <td class="p-3.5 font-semibold text-slate-900 dark:text-white col-vendor">${esc(r.vendor?.name || 'Unknown')}${r.b.notes || r.cnHtml ? `<div class="text-[10px] text-slate-400 font-normal mt-0.5">${esc(r.b.notes || '')} ${r.cnHtml}</div>` : ''}<div class="font-normal">${addedByHtml(r.b)}</div></td>
-                    <td class="p-3.5 whitespace-nowrap">${r.b.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(r.b.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
-                    <td class="p-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">#${esc(r.b.billNo)}</td>
+                    <td class="p-3.5">${r.b.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(r.b.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
+                    <td class="p-3.5 text-slate-600 dark:text-slate-300">#${esc(r.b.billNo)}</td>
                     <td class="p-3.5">${r.brandTags || '<span class="text-slate-400">-</span>'}</td>
                     <td class="p-3.5 text-slate-500 whitespace-nowrap">${friendlyDate(r.b.billDate)}</td>
                     <td class="p-3.5 text-slate-500 whitespace-nowrap col-received">${friendlyDate(r.b.receivedDate)}</td>
@@ -3467,8 +3529,8 @@
             const td = 'p-3.5 text-slate-600 dark:text-slate-300';
             if (!bill) return `<td class="${td} text-slate-400">-</td><td class="${td}">${esc(emptyLabel)}</td><td class="${td} text-slate-400">-</td>`;
             const brands = (bill.brands || []).map(br => `<span class="inline-block px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-[10px] font-medium mr-1 mb-0.5">${esc(br)}</span>`).join('');
-            return `<td class="${td} whitespace-nowrap">${bill.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(bill.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
-                <td class="${td} whitespace-nowrap">#${esc(bill.billNo)}</td>
+            return `<td class="${td}">${bill.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(bill.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
+                <td class="${td}">#${esc(bill.billNo)}</td>
                 <td class="${td}">${brands || '<span class="text-slate-400">-</span>'}</td>`;
         }
 
