@@ -1389,7 +1389,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v9.0';
+        const APP_VERSION = 'v9.1';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1891,6 +1891,11 @@
             }
         }
 
+        function showPinResetNote(msg) {
+            let el = document.getElementById('pinResetNote');
+            if (!el) { document.getElementById('pinResetBtn').insertAdjacentHTML('afterend', '<p id="pinResetNote" class="text-[11px] font-semibold text-rose-600"></p>'); el = document.getElementById('pinResetNote'); }
+            el.innerText = msg || '';
+        }
         function toggleForgotPin() {
             const w = document.getElementById('pinResetWrap');
             w.classList.toggle('hidden');
@@ -1909,8 +1914,16 @@
             const box = document.getElementById('pinResetCodeBox');
             box.innerHTML = `<p class="text-[11px] text-slate-500">Reset code (valid 24 hours, works once):</p><p class="text-2xl font-bold tracking-[0.3em] text-brand-700 dark:text-brand-300 my-1">${code}</p><p class="text-[11px] text-slate-500">On the phone: Admin PIN box → <b>Forgot PIN?</b> → enter this code → choose a new PIN.</p>`;
             box.classList.remove('hidden');
-            await syncNow(false);
-            showToast('Reset code created and synced');
+            const t0 = Date.now(), wait = () => new Promise(r => setTimeout(r, 300));
+            while (syncing && Date.now() - t0 < 8000) await wait();
+            appSettings.pendingBackup = true;   // make sure the code is sent, not just checked
+            const ok = await syncNow(false);
+            while (syncing && Date.now() - t0 < 15000) await wait();
+            if (ok || (!appSettings.lastBackupError && !appSettings.pendingBackup)) showToast('Reset code created and sent to the Google Sheet');
+            else {
+                box.insertAdjacentHTML('beforeend', `<p class="mt-2 text-[11px] font-semibold text-rose-600">Could not send it to the Google Sheet${appSettings.lastBackupError ? ': ' + esc(appSettings.lastBackupError) : ''}. Tap the LN logo to sync, then try the code on the phone.</p>`);
+                showToast('Code created, but sync failed – see the note', 'error');
+            }
         }
 
         // Phone: check the code against the latest synced copy, then let the user create a new PIN
@@ -1930,7 +1943,16 @@
             } catch (e) {}
             btn.disabled = false; btn.innerText = 'Use reset code';
             const rec = cfg().pinReset;
-            if (!rec || !rec.hash) { showToast(sheetReady() ? 'No reset code found yet. Create one on the Admin device, wait a moment, and try again.' : 'This phone is not connected to the Google Sheet, so it cannot receive a reset code.', 'error'); return; }
+            if (!rec || !rec.hash) {
+                let why;
+                if (!sheetReady()) why = 'This phone is not connected to the Google Sheet, so it cannot receive a reset code.';
+                else if (!navigator.onLine) why = 'This phone is offline. Connect to the internet and try again.';
+                else if (appSettings.lastBackupError) why = `This phone could not sync with the Google Sheet (${appSettings.lastBackupError}), so the code has not arrived.`;
+                else why = 'No reset code found yet. Create one on the Admin device, wait a moment, and try again.';
+                showPinResetNote(why);
+                showToast(why, 'error');
+                return;
+            }
             if (Date.now() > Number(rec.expires || 0)) { showToast('This reset code has expired. Create a new one on the Admin device.', 'error'); return; }
             if ((await hashPin(code, rec.salt)) !== rec.hash) {
                 pinFails++;
@@ -1942,7 +1964,7 @@
             syncNow(false);
             try { localStorage.removeItem(PIN_KEY); } catch (e) {}
             pinFails = 0;
-            openPinModal('');
+            openPinModal('Choose a new Admin PIN for this phone.');
             showToast('Code accepted – choose a new Admin PIN for this phone');
         }
 
