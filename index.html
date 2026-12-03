@@ -891,6 +891,11 @@
                                 <button type="submit" id="pinSubmitBtn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Change PIN</button>
                             </form>
                             <p class="text-[11px] text-slate-400">The PIN is stored scrambled on this phone only. It is not in the app code, so it is safe to keep the app on GitHub.</p>
+                            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                                <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Forgot the PIN on another phone?</p>
+                                <button type="button" onclick="createPinResetCode()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="key-round" class="w-4 h-4"></i>Create reset code</button>
+                                <div id="pinResetCodeBox" class="hidden rounded-xl bg-brand-50 dark:bg-brand-950/40 p-3 text-center"></div>
+                            </div>
                         </div>
                     </details>
 
@@ -1142,6 +1147,12 @@
                     <label id="adminPinLabel" class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Enter 4-Digit PIN *</label>
                     <input type="password" inputmode="numeric" pattern="[0-9]*" id="adminPinInput" maxlength="4" autocomplete="off" class="w-full text-center tracking-widest text-base font-bold px-3 py-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="****">
                 </div>
+                <div id="pinResetWrap" class="hidden rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 p-3 space-y-2">
+                    <p class="text-[11px] text-slate-700 dark:text-slate-300">On a device that is already in <b>Admin</b> mode (e.g. your computer) open <b>Settings → Admin PIN → Create reset code</b>. Type that 6-digit code here, then choose a new PIN.</p>
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" id="pinResetCode" maxlength="6" autocomplete="off" class="w-full text-center tracking-[0.4em] text-base font-bold px-3 py-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="------">
+                    <button type="button" id="pinResetBtn" onclick="usePinResetCode()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer">Use reset code</button>
+                </div>
+                <button type="button" id="forgotPinLink" onclick="toggleForgotPin()" class="text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline cursor-pointer">Forgot PIN?</button>
                 <div id="adminPinConfirmWrap" class="hidden">
                     <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">Type the same PIN again *</label>
                     <input type="password" inputmode="numeric" pattern="[0-9]*" id="adminPinConfirm" maxlength="4" autocomplete="off" class="w-full text-center tracking-widest text-base font-bold px-3 py-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="****">
@@ -1179,13 +1190,20 @@
                         <input type="date" id="cDate" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Linked Bill</label>
-                        <select id="cBillId" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount (₹) *</label>
+                        <input type="number" inputmode="decimal" step="0.01" min="0" id="cAmount" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="0.00">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount (₹) *</label>
-                    <input type="number" inputmode="decimal" step="0.01" min="0" id="cAmount" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="0.00">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Linked Bill</label>
+                        <select id="cBillId" onchange="syncCreditBranch()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Branch *</label>
+                        <select id="cBranch" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white disabled:opacity-60"></select>
+                        <p id="cBranchHint" class="hidden mt-1 text-[10px] text-slate-400">Same as the linked bill</p>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">Reason *</label>
@@ -1371,7 +1389,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v8.9';
+        const APP_VERSION = 'v9.0';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1653,6 +1671,8 @@
                 document.getElementById('cBillId').dataset.keep = '';
                 document.getElementById('creditModalTitle').innerText = 'Record Credit Note';
                 document.getElementById('cDate').value = todayStr();
+                let lastBr = ''; try { lastBr = localStorage.getItem('LN_PAYABLES_LAST_BRANCH') || ''; } catch (e) {}
+                fillCreditBranchOptions(currentBranch !== 'all' && currentBranch ? currentBranch : lastBr);
                 updateCreditBillsDropdown();
             }
             if (modalId === 'adminPinModal') {
@@ -1784,6 +1804,9 @@
             document.getElementById('adminPinLabel').innerText = create ? 'New 4-Digit PIN *' : 'Enter 4-Digit PIN *';
             document.getElementById('adminPinConfirmWrap').classList.toggle('hidden', !create);
             document.getElementById('adminPinSubmit').innerText = create ? 'Create PIN' : 'Verify PIN';
+            document.getElementById('forgotPinLink').classList.toggle('hidden', create);
+            document.getElementById('pinResetWrap').classList.add('hidden');
+            document.getElementById('pinResetCode').value = '';
             openModal('adminPinModal');
         }
 
@@ -1866,6 +1889,61 @@
                 }
                 input.focus();
             }
+        }
+
+        function toggleForgotPin() {
+            const w = document.getElementById('pinResetWrap');
+            w.classList.toggle('hidden');
+            if (!w.classList.contains('hidden')) setTimeout(() => document.getElementById('pinResetCode').focus(), 50);
+        }
+
+        // Admin device: make a one-time code (valid 24 h) that lets another phone set a new Admin PIN.
+        // Only a scrambled copy travels through the shared Google Sheet.
+        async function createPinResetCode() {
+            if (!isAdmin()) { checkAdminAction(createPinResetCode); return; }
+            if (!sheetReady()) { showToast('Connect the Google Sheet first (Settings → Backup & Sync) so the phone can receive the code', 'error'); return; }
+            const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+            const salt = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
+            const rec = { salt, hash: await hashPin(code, salt), expires: Date.now() + 24 * 3600 * 1000 };
+            if (!commit(() => { cfg().pinReset = rec; })) return;
+            const box = document.getElementById('pinResetCodeBox');
+            box.innerHTML = `<p class="text-[11px] text-slate-500">Reset code (valid 24 hours, works once):</p><p class="text-2xl font-bold tracking-[0.3em] text-brand-700 dark:text-brand-300 my-1">${code}</p><p class="text-[11px] text-slate-500">On the phone: Admin PIN box → <b>Forgot PIN?</b> → enter this code → choose a new PIN.</p>`;
+            box.classList.remove('hidden');
+            await syncNow(false);
+            showToast('Reset code created and synced');
+        }
+
+        // Phone: check the code against the latest synced copy, then let the user create a new PIN
+        async function usePinResetCode() {
+            const inp = document.getElementById('pinResetCode');
+            const code = inp.value.trim();
+            if (!/^[0-9]{6}$/.test(code)) { showToast('The reset code has 6 digits', 'error'); inp.focus(); return; }
+            if (Date.now() < pinLockedUntil) { showToast(`Too many wrong tries. Wait ${Math.ceil((pinLockedUntil - Date.now()) / 1000)}s.`, 'error'); return; }
+            const btn = document.getElementById('pinResetBtn');
+            btn.disabled = true; btn.innerText = 'Checking...';
+            try {
+                // Pull the latest shared data first (wait for any sync already running)
+                const t0 = Date.now(), wait = () => new Promise(r => setTimeout(r, 300));
+                while (syncing && Date.now() - t0 < 8000) await wait();
+                await syncNow(false);
+                while (syncing && Date.now() - t0 < 15000) await wait();
+            } catch (e) {}
+            btn.disabled = false; btn.innerText = 'Use reset code';
+            const rec = cfg().pinReset;
+            if (!rec || !rec.hash) { showToast(sheetReady() ? 'No reset code found yet. Create one on the Admin device, wait a moment, and try again.' : 'This phone is not connected to the Google Sheet, so it cannot receive a reset code.', 'error'); return; }
+            if (Date.now() > Number(rec.expires || 0)) { showToast('This reset code has expired. Create a new one on the Admin device.', 'error'); return; }
+            if ((await hashPin(code, rec.salt)) !== rec.hash) {
+                pinFails++;
+                if (pinFails >= 5) { pinLockedUntil = Date.now() + 30000; pinFails = 0; }
+                showToast('Wrong reset code', 'error'); inp.value = ''; inp.focus(); return;
+            }
+            // Code is good: use it up (so it works only once) and set a new PIN on this phone
+            commit(() => { delete cfg().pinReset; });
+            syncNow(false);
+            try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+            pinFails = 0;
+            openPinModal('');
+            showToast('Code accepted – choose a new Admin PIN for this phone');
         }
 
         async function handleChangePin(e) {
@@ -2124,6 +2202,23 @@
             updateAllocPreview();
         }
 
+        // Credit note branch: follows the linked bill; for a General Adjustment it is picked by hand
+        function fillCreditBranchOptions(selected) {
+            const sel = document.getElementById('cBranch');
+            if (!sel) return;
+            sel.innerHTML = `<option value="">Select branch...</option>` + dbState.branches.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+            sel.value = selected && dbState.branches.includes(selected) ? selected : '';
+        }
+        function syncCreditBranch() {
+            const sel = document.getElementById('cBranch');
+            const bill = dbState.bills.find(b => b.id === document.getElementById('cBillId').value);
+            if (bill) {
+                if (bill.branch && ![...sel.options].some(o => o.value === bill.branch)) sel.insertAdjacentHTML('beforeend', `<option value="${esc(bill.branch)}">${esc(bill.branch)}</option>`);
+                sel.value = bill.branch || '';
+            }
+            sel.disabled = !!(bill && bill.branch);
+            document.getElementById('cBranchHint').classList.toggle('hidden', !(bill && bill.branch));
+        }
         function updateCreditBillsDropdown() {
             const vId = document.getElementById('cVmId').value;
             const editingId = document.getElementById('creditId').value;
@@ -2134,6 +2229,7 @@
                 return;
             }
             const vBills = dbState.bills.filter(b => b.vendorId === vId && (!isAdmin() || getBillBalance(b, null, editingId) > 0 || b.id === keep));
+            setTimeout(syncCreditBranch, 0);
             bSelect.innerHTML = `<option value="">General Adjustment</option>` +
                 vBills.map(b => `<option value="${esc(b.id)}">Bill #${esc(b.billNo)} (${isAdmin() ? 'Bal: ' + formatCurrency(getBillBalance(b, null, editingId)) : formatCurrency(b.amount)})</option>`).join('');
             if (keep) bSelect.value = keep;
@@ -2528,8 +2624,11 @@
             const billId = document.getElementById('cBillId').value;
             const amount = money(parseFloat(document.getElementById('cAmount').value) || 0);
             const reason = document.getElementById('cReason').value.trim();
+            const linkedBill = dbState.bills.find(b => b.id === billId);
+            const branch = linkedBill && linkedBill.branch ? linkedBill.branch : document.getElementById('cBranch').value;
 
             if (!vendorId) { showToast('Select a vendor', 'error'); return; }
+            if (!branch && dbState.branches.length) { showToast('Select the branch', 'error'); document.getElementById('cBranch').focus(); return; }
             if (!creditNo) { showToast('Enter the credit note number', 'error'); return; }
             if (!(amount > 0)) { showToast('Amount must be more than ₹0', 'error'); document.getElementById('cAmount').focus(); return; }
             if (dbState.credits.some(c => c.id !== id && c.vendorId === vendorId && c.creditNo.trim().toLowerCase() === creditNo.toLowerCase())) {
@@ -2540,7 +2639,7 @@
                 const bal = bill ? getBillBalance(bill, null, editingId) : 0;
                 if (amount > bal) { showToast(isAdmin() ? `Linked bill balance is only ${formatCurrency(bal)}` : 'This is more than what is due on that bill. Check the amount, or choose "General Adjustment".', 'error'); return; }
             }
-            const rec = { id, vendorId, creditNo, date, billId, amount, reason };
+            const rec = { id, vendorId, creditNo, date, billId, branch, amount, reason };
             const oldC = dbState.credits.find(c => c.id === id);
             if (oldC) { rec.addedBy = oldC.addedBy; rec.editedBy = stamp(); } else rec.addedBy = stamp();
             if (!commit(() => {
@@ -2907,6 +3006,9 @@
                 const k = b.branch || '__none__';
                 map.set(k, money((map.get(k) || 0) + Math.max(0, getBillBalance(b))));
             });
+            dbState.credits.filter(c => c.vendorId === vendorId && !c.billId && c.branch).forEach(c => {
+                map.set(c.branch, money((map.get(c.branch) || 0) - Number(c.amount || 0)));
+            });
             const order = [...dbState.branches, ...[...map.keys()].filter(k => !dbState.branches.includes(k))];
             const rows = order.filter(k => map.has(k) && (map.get(k) !== 0 || k !== '__none__')).map(k => ({ label: branchLabel(k), short: k === '__none__' ? 'No branch' : (branchShort(k) || k), amount: map.get(k) }));
             const other = money(total - rows.reduce((s, r) => s + r.amount, 0));
@@ -2915,6 +3017,7 @@
         }
         function vendorBranchList(vendorId) {
             const set = new Set(dbState.bills.filter(b => b.vendorId === vendorId).map(b => b.branch || '__none__'));
+            dbState.credits.forEach(c => { if (c.vendorId === vendorId && !c.billId && c.branch) set.add(c.branch); });
             const named = dbState.branches.filter(b => set.has(b));
             [...set].forEach(b => { if (b !== '__none__' && !named.includes(b)) named.push(b); });
             return set.has('__none__') ? [...named, '__none__'] : named;
@@ -2958,9 +3061,11 @@
                 const brandStr = (b.brands || []).join(', ');
                 rawTxns.push({ date: b.billDate, sortKey: b.billDate + '1', branch: b.branch || '', invoice: b.billNo, brands: brandStr, desc: `Bill${b.notes ? ' (' + b.notes + ')' : ''}`, debit: Number(b.amount), credit: 0 });
             });
-            dbState.credits.filter(c => c.vendorId === vendor.id && (!byBrand || brandBillIds.has(c.billId))).forEach(c => {
+            const generalCreditHere = c => !c.billId && (brand || 'all') === 'all' && branch && branch !== 'all' && (c.branch || '__none__') === branch;
+            dbState.credits.filter(c => c.vendorId === vendor.id && (!byBrand || brandBillIds.has(c.billId) || generalCreditHere(c))).forEach(c => {
                 const linkedBill = dbState.bills.find(b => b.id === c.billId);
-                rawTxns.push({ date: c.date, sortKey: c.date + '2', ...billCols(linkedBill), desc: `Credit Note #${c.creditNo} (${c.reason})`, debit: 0, credit: Number(c.amount) });
+                const cc = billCols(linkedBill); if (!linkedBill && c.branch) cc.branch = c.branch;
+                rawTxns.push({ date: c.date, sortKey: c.date + '2', ...cc, desc: `Credit Note #${c.creditNo} (${c.reason})`, debit: 0, credit: Number(c.amount) });
             });
             dbState.payments.filter(p => p.vendorId === vendor.id && (!byBrand || brandBillIds.has(p.billId))).forEach(p => {
                 const linkedBill = dbState.bills.find(b => b.id === p.billId);
@@ -3007,7 +3112,8 @@
             const filterName = [ledgerBranch !== 'all' ? branchShort(branchLabel(ledgerBranch)) || branchLabel(ledgerBranch) : '', ledgerBrand !== 'all' ? ledgerBrand : ''].filter(Boolean).join(' · ');
             const displayTxns = ledgerRowsForPeriod(vendor, ledgerFromDate, ledgerToDate);
             const closing = byBrand
-                ? money(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b)).reduce((s, b) => s + Math.max(0, getBillBalance(b)), 0))
+                ? money(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b)).reduce((s, b) => s + Math.max(0, getBillBalance(b)), 0)
+                    - (ledgerBrand === 'all' ? dbState.credits.filter(c => c.vendorId === vendor.id && !c.billId && c.branch && c.branch === ledgerBranch).reduce((s, c) => s + Number(c.amount || 0), 0) : 0))
                 : getVendorOutstanding(vendor.id);
             const split = vendorBranchOutstanding(vendor.id);
 
@@ -3525,9 +3631,10 @@
         /* ---------- Payments & credits tables ---------- */
 
         // Branch, Invoice No and Brands of a linked bill, as three table cells
-        function billInfoCells(bill, emptyLabel) {
+        function billInfoCells(bill, emptyLabel, ownBranch) {
             const td = 'p-3.5 text-slate-600 dark:text-slate-300';
-            if (!bill) return `<td class="${td} text-slate-400">-</td><td class="${td}">${esc(emptyLabel)}</td><td class="${td} text-slate-400">-</td>`;
+            const brTag = br => `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(br)}</span>`;
+            if (!bill) return `<td class="${td}">${ownBranch ? brTag(ownBranch) : '<span class="text-slate-400">-</span>'}</td><td class="${td}">${esc(emptyLabel)}</td><td class="${td} text-slate-400">-</td>`;
             const brands = (bill.brands || []).map(br => `<span class="inline-block px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-[10px] font-medium mr-1 mb-0.5">${esc(br)}</span>`).join('');
             return `<td class="${td}">${bill.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(bill.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
                 <td class="${td}">#${esc(bill.billNo)}</td>
@@ -3629,7 +3736,7 @@
                         <td class="p-3.5 text-slate-500 whitespace-nowrap" data-v="${esc(c.date || '')}">${friendlyDate(c.date)}</td>
                         <td class="p-3.5 font-semibold text-slate-900 dark:text-white">${esc(vendor?.name || 'Unknown')}</td>
                         <td class="p-3.5 text-slate-600 dark:text-slate-300">#${esc(c.creditNo)}</td>
-                        ${billInfoCells(bill, 'General Adjustment')}
+                        ${billInfoCells(bill, 'General Adjustment', c.branch)}
                         <td class="p-3.5 text-slate-500">${esc(c.reason)}</td>
                         <td class="p-3.5 text-right font-bold text-purple-600 whitespace-nowrap">${formatCurrency(c.amount)}</td>
                         <td class="p-3.5 text-center whitespace-nowrap">${actions(c)}</td>
@@ -3644,7 +3751,7 @@
                     <div class="swipe-card p-4 flex items-center justify-between gap-3 bg-white dark:bg-slate-900" data-kind="credit" data-id="${c.id}">
                         <div class="min-w-0">
                             <p class="font-semibold text-sm text-slate-900 dark:text-white truncate">${esc(vendor?.name || 'Unknown')}</p>
-                            <p class="text-[11px] text-slate-400 mt-0.5">${friendlyDate(c.date)} · CN #${esc(c.creditNo)} · ${bill ? 'Bill #' + esc(bill.billNo) : 'General'}</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${friendlyDate(c.date)} · CN #${esc(c.creditNo)} · ${bill ? 'Bill #' + esc(bill.billNo) : 'General'}${(bill && bill.branch) || c.branch ? ' · ' + esc(branchShort((bill && bill.branch) || c.branch)) : ''}</p>
                             <p class="text-[11px] text-slate-500">${esc(c.reason)}</p>
                             ${addedByHtml(c)}
                         </div>
@@ -4080,6 +4187,8 @@
                 document.getElementById('cDate').value = c.date;
                 document.getElementById('cAmount').value = c.amount;
                 document.getElementById('cReason').value = c.reason || '';
+                fillCreditBranchOptions(c.branch || '');
+                syncCreditBranch();
             });
         }
 
@@ -4348,6 +4457,7 @@
                 dueDays: Number.isFinite(Number(c.dueDays)) ? Number(c.dueDays) : DEFAULT_CONFIG.dueDays,
                 email: Object.assign({}, DEFAULT_CONFIG.email, c.email || {})
             };
+            if (c.pinReset && typeof c.pinReset === 'object') dbState.config.pinReset = c.pinReset;
             if (!dbState.config.paymentModes.includes(dbState.config.defaultMode)) dbState.config.defaultMode = dbState.config.paymentModes[0];
         }
         function cfg() { if (!dbState.config) ensureConfig(); return dbState.config; }
