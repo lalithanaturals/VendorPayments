@@ -350,7 +350,7 @@
                             <!-- Vendor Name Filter Dropdown -->
                             <div class="flex items-center space-x-1.5 min-w-0">
                                 <span class="hidden sm:inline text-xs text-slate-400 font-medium whitespace-nowrap">Vendor:</span>
-                                <select id="vendor-filter-name" onchange="renderVendorList()" class="w-full sm:w-auto px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
+                                <select id="vendor-filter-name" onchange="populateBrandDropdowns(); renderVendorList()" class="w-full sm:w-auto px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
                                     <option value="all">All Vendors</option>
                                 </select>
                             </div>
@@ -458,7 +458,7 @@
                             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Vendor Name</label>
                             <div class="space-y-1.5">
                                 <input type="text" id="filter-vendor-search" oninput="filterVendorDropdown()" placeholder="Search vendor..." class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-[11px] border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
-                                <select id="filter-vendor" onchange="renderBillsTable()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
+                                <select id="filter-vendor" onchange="refreshVendorScopedFilters(); renderBillsTable()" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
                                     <option value="all">All Vendors</option>
                                 </select>
                             </div>
@@ -501,7 +501,8 @@
                                 <thead>
                                     <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
                                         <th class="p-3.5">Vendor</th>
-                                        <th class="p-3.5">Bill No.</th>
+                                        <th class="p-3.5">Branch</th>
+                                        <th class="p-3.5 whitespace-nowrap">Invoice No.</th>
                                         <th class="p-3.5">Brands</th>
                                         <th class="p-3.5 whitespace-nowrap">Bill Date</th>
                                         <th class="p-3.5 whitespace-nowrap col-received">Received</th>
@@ -557,7 +558,9 @@
                                         <th class="p-3.5">Date</th>
                                         <th class="p-3.5">Vendor</th>
                                         <th class="p-3.5">Credit Note No</th>
-                                        <th class="p-3.5">Linked Bill</th>
+                                        <th class="p-3.5">Branch</th>
+                                        <th class="p-3.5 whitespace-nowrap">Invoice No.</th>
+                                        <th class="p-3.5">Brands</th>
                                         <th class="p-3.5">Reason</th>
                                         <th class="p-3.5 text-right">Amount</th>
                                         <th class="p-3.5 text-center">Action</th>
@@ -597,7 +600,9 @@
                                         <th class="p-3.5">Vendor</th>
                                         <th class="p-3.5">Mode</th>
                                         <th class="p-3.5">Reference</th>
-                                        <th class="p-3.5">Allocated Bill</th>
+                                        <th class="p-3.5">Branch</th>
+                                        <th class="p-3.5 whitespace-nowrap">Invoice No.</th>
+                                        <th class="p-3.5">Brands</th>
                                         <th class="p-3.5 text-right">Amount</th>
                                         <th class="p-3.5 text-center">Action</th>
                                     </tr>
@@ -1383,7 +1388,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v8.5';
+        const APP_VERSION = 'v8.6';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1957,13 +1962,14 @@
                 vendorFilterName.innerHTML = `<option value="all">All Vendors</option>` + opts;
                 vendorFilterName.value = sorted.some(v => v.id === currentVal) ? currentVal : 'all';
             }
+            populateBrandDropdowns();
         }
 
         function populateBrandDropdowns() {
             const brandSelect = document.getElementById('vendor-filter-brand');
             if (brandSelect) {
                 const currentVal = brandSelect.value;
-                const sortedBrands = [...dbState.brands].sort((a, b) => a.localeCompare(b));
+                const sortedBrands = scopedBrandList(document.getElementById('vendor-filter-name')?.value || 'all');
                 brandSelect.innerHTML = `<option value="all">All Brands</option>` + sortedBrands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
                 brandSelect.value = sortedBrands.includes(currentVal) ? currentVal : 'all';
             }
@@ -1978,18 +1984,32 @@
                 vendorFilter.value = storedAllVendors.some(v => v.id === currentVendor) ? currentVendor : 'all';
             }
 
+            refreshVendorScopedFilters();
+        }
+
+        // Brand and Invoice lists follow the chosen vendor: only that vendor's brands / invoice numbers are offered
+        function scopedBrandList(vendorId) {
+            return vendorId && vendorId !== 'all' ? vendorBrands(vendorId) : [...dbState.brands].sort((a, b) => a.localeCompare(b));
+        }
+        function scopedInvoiceList(vendorId) {
+            const bills = vendorId && vendorId !== 'all' ? dbState.bills.filter(b => b.vendorId === vendorId) : dbState.bills;
+            return [...new Set(bills.map(b => b.billNo))].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+        }
+        function refreshVendorScopedFilters() {
+            const vendorId = document.getElementById('filter-vendor')?.value || 'all';
             const brandFilter = document.getElementById('filter-brand');
             if (brandFilter) {
-                storedAllBrands = [...dbState.brands].sort((a, b) => a.localeCompare(b));
+                storedAllBrands = scopedBrandList(vendorId);
+                const q = (document.getElementById('filter-brand-search')?.value || '').toLowerCase();
+                const list = storedAllBrands.filter(b => b.toLowerCase().includes(q));
                 const currentBrand = brandFilter.value;
-                brandFilter.innerHTML = `<option value="all">All Brands</option>` + storedAllBrands.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
-                brandFilter.value = storedAllBrands.includes(currentBrand) ? currentBrand : 'all';
+                brandFilter.innerHTML = `<option value="all">All Brands</option>` + list.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+                brandFilter.value = list.includes(currentBrand) ? currentBrand : 'all';
             }
-
             const invoiceFilter = document.getElementById('filter-invoice');
             if (invoiceFilter) {
                 const currentInvoice = invoiceFilter.value;
-                const sortedInvoices = [...new Set(dbState.bills.map(b => b.billNo))].sort((a, b) => a.localeCompare(b));
+                const sortedInvoices = scopedInvoiceList(vendorId);
                 invoiceFilter.innerHTML = `<option value="all">All Invoices</option>` + sortedInvoices.map(inv => `<option value="${esc(inv)}">#${esc(inv)}</option>`).join('');
                 invoiceFilter.value = sortedInvoices.includes(currentInvoice) ? currentInvoice : 'all';
             }
@@ -2003,6 +2023,7 @@
             const filtered = storedAllVendors.filter(v => v.name.toLowerCase().includes(query));
             vendorFilter.innerHTML = `<option value="all">All Vendors</option>` + filtered.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('');
             vendorFilter.value = filtered.some(v => v.id === currentVal) ? currentVal : 'all';
+            refreshVendorScopedFilters();
             renderBillsTable();
         }
 
@@ -2903,6 +2924,9 @@
 
         // One place that builds a vendor's transactions (screen, CSV, Excel and PDF all use it,
         // so they always agree). Linked credit notes are shown as their own credit lines.
+        function billCols(bill) {
+            return bill ? { branch: bill.branch || '', invoice: bill.billNo, brands: (bill.brands || []).join(', ') } : { branch: '', invoice: '', brands: '' };
+        }
         function buildVendorTxns(vendor, brand = 'all') {
             const rawTxns = [];
             const ob = Number(vendor.openingBalance || 0);
@@ -2914,17 +2938,15 @@
             }
             dbState.bills.filter(b => b.vendorId === vendor.id && (!byBrand || brandBillIds.has(b.id))).forEach(b => {
                 const brandStr = (b.brands || []).join(', ');
-                rawTxns.push({ date: b.billDate, sortKey: b.billDate + '1', desc: `Bill #${b.billNo} [Brands: ${brandStr}]${b.notes ? ' (' + b.notes + ')' : ''}`, debit: Number(b.amount), credit: 0 });
+                rawTxns.push({ date: b.billDate, sortKey: b.billDate + '1', branch: b.branch || '', invoice: b.billNo, brands: brandStr, desc: `Bill${b.notes ? ' (' + b.notes + ')' : ''}`, debit: Number(b.amount), credit: 0 });
             });
             dbState.credits.filter(c => c.vendorId === vendor.id && (!byBrand || brandBillIds.has(c.billId))).forEach(c => {
                 const linkedBill = dbState.bills.find(b => b.id === c.billId);
-                const billRef = linkedBill ? ` (against Bill #${linkedBill.billNo})` : '';
-                rawTxns.push({ date: c.date, sortKey: c.date + '2', desc: `Credit Note #${c.creditNo}${billRef} (${c.reason})`, debit: 0, credit: Number(c.amount) });
+                rawTxns.push({ date: c.date, sortKey: c.date + '2', ...billCols(linkedBill), desc: `Credit Note #${c.creditNo} (${c.reason})`, debit: 0, credit: Number(c.amount) });
             });
             dbState.payments.filter(p => p.vendorId === vendor.id && (!byBrand || brandBillIds.has(p.billId))).forEach(p => {
                 const linkedBill = dbState.bills.find(b => b.id === p.billId);
-                const billRef = linkedBill ? ` (Bill #${linkedBill.billNo})` : ' (On Account)';
-                rawTxns.push({ date: p.date, sortKey: p.date + '3', desc: `Payment via ${p.mode}${billRef} [Ref: ${p.reference || 'N/A'}]`, debit: 0, credit: Number(p.amount) });
+                rawTxns.push({ date: p.date, sortKey: p.date + '3', ...billCols(linkedBill), desc: `Payment via ${p.mode}${linkedBill ? '' : ' (On Account)'} [Ref: ${p.reference || 'N/A'}]`, debit: 0, credit: Number(p.amount) });
             });
             rawTxns.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
             let runningBal = 0;
@@ -2970,7 +2992,10 @@
             const rows = displayTxns.map(t => `
                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td class="p-3 text-slate-500 whitespace-nowrap">${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
-                    <td class="p-3 text-slate-900 dark:text-white font-medium min-w-[180px]">${esc(t.desc)}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.branch ? esc(t.branch) : '-'}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.invoice ? '#' + esc(t.invoice) : '-'}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
+                    <td class="p-3 text-slate-900 dark:text-white font-medium min-w-[160px]">${esc(t.desc)}</td>
                     <td class="p-3 text-right text-slate-900 dark:text-white whitespace-nowrap">${t.debit ? formatCurrency(t.debit) : '-'}</td>
                     <td class="p-3 text-right text-emerald-600 whitespace-nowrap">${t.credit ? formatCurrency(t.credit) : '-'}</td>
                     <td class="p-3 text-right font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</td>
@@ -3021,6 +3046,9 @@
                         <thead>
                             <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
                                 <th class="p-3 whitespace-nowrap">Date</th>
+                                <th class="p-3">Branch</th>
+                                <th class="p-3 whitespace-nowrap">Invoice No.</th>
+                                <th class="p-3">Brands</th>
                                 <th class="p-3">Description</th>
                                 <th class="p-3 text-right whitespace-nowrap">Debit (+)</th>
                                 <th class="p-3 text-right whitespace-nowrap">Credit (-)</th>
@@ -3028,7 +3056,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            ${rows || `<tr><td colspan="5" class="p-6 text-center text-slate-400">${byBrand ? 'No ' + esc(ledgerBrand) + ' entries in the selected date range' : 'No transactions recorded in the selected date range'}</td></tr>`}
+                            ${rows || `<tr><td colspan="8" class="p-6 text-center text-slate-400">${byBrand ? 'No ' + esc(ledgerBrand) + ' entries in the selected date range' : 'No transactions recorded in the selected date range'}</td></tr>`}
                         </tbody>
                     </table>
                 </div>
@@ -3065,9 +3093,9 @@
             csvRows.push([q(`Vendor Ledger - ${vendor.name}`)]);
             csvRows.push([q(`Period: ${periodLabel()}`)]);
             csvRows.push([]);
-            csvRows.push(["Date", "Description", "Debit (INR)", "Credit (INR)", "Balance (INR)"]);
+            csvRows.push(["Date", "Branch", "Invoice No", "Brands", "Description", "Debit (INR)", "Credit (INR)", "Balance (INR)"]);
             displayTxns.forEach(t => {
-                csvRows.push([q(t.date ? formatDateDDMMYYYY(t.date) : 'Opening'), q(t.desc), t.debit || 0, t.credit || 0, t.balance]);
+                csvRows.push([q(t.date ? formatDateDDMMYYYY(t.date) : 'Opening'), q(t.branch || ''), q(t.invoice || ''), q(t.brands || ''), q(t.desc), t.debit || 0, t.credit || 0, t.balance]);
             });
 
             const csvContent = csvRows.map(e => e.join(",")).join("\n");
@@ -3097,13 +3125,13 @@
                     [`Vendor Ledger - ${vendor.name}`],
                     [`Period: Beginning to Today`],
                     [],
-                    ["Date", "Description", "Debit (INR)", "Credit (INR)", "Balance (INR)"]
+                    ["Date", "Branch", "Invoice No", "Brands", "Description", "Debit (INR)", "Credit (INR)", "Balance (INR)"]
                 ];
                 buildVendorTxns(vendor).forEach(t => {
-                    sheetData.push([t.date ? formatDateDDMMYYYY(t.date) : 'Opening', t.desc, t.debit || 0, t.credit || 0, t.balance]);
+                    sheetData.push([t.date ? formatDateDDMMYYYY(t.date) : 'Opening', t.branch || '', t.invoice || '', t.brands || '', t.desc, t.debit || 0, t.credit || 0, t.balance]);
                 });
                 const ws = XLSX.utils.aoa_to_sheet(sheetData);
-                ws['!cols'] = [{ wch: 12 }, { wch: 60 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+                ws['!cols'] = [{ wch: 12 }, { wch: 16 }, { wch: 16 }, { wch: 24 }, { wch: 40 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
                 // Excel sheet names: max 31 chars, no : \ / ? * [ ], must be unique
                 let base = vendor.name.replace(/[:\\/?*\[\]]/g, '').trim().substring(0, 31) || 'Vendor';
                 let name = base, n = 2;
@@ -3127,6 +3155,9 @@
             const rowsHtml = displayTxns.map(t => `
                 <tr>
                     <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; white-space: nowrap;">${t.date ? formatDateDDMMYYYY(t.date) : 'Opening'}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; white-space: nowrap;">${esc(t.branch || '-')}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; white-space: nowrap;">${t.invoice ? '#' + esc(t.invoice) : '-'}</td>
+                    <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${esc(t.brands || '-')}</td>
                     <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${esc(t.desc)}</td>
                     <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: right; white-space: nowrap;">${t.debit ? formatCurrency(t.debit) : '-'}</td>
                     <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: right; color: #16a34a; white-space: nowrap;">${t.credit ? formatCurrency(t.credit) : '-'}</td>
@@ -3164,7 +3195,7 @@
                     <p><strong>Period:</strong> ${periodLabel()}</p>
                     <table>
                         <thead>
-                            <tr><th>Date</th><th>Description</th><th class="right">Debit (+)</th><th class="right">Credit (-)</th><th class="right">Balance</th></tr>
+                            <tr><th>Date</th><th>Branch</th><th>Invoice No</th><th>Brands</th><th>Description</th><th class="right">Debit (+)</th><th class="right">Credit (-)</th><th class="right">Balance</th></tr>
                         </thead>
                         <tbody>
                             ${rowsHtml || '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #64748b;">No transactions in selected range</td></tr>'}
@@ -3265,7 +3296,7 @@
                 : `${formatCurrency(filtered.reduce((s, b) => s + Number(b.amount), 0))} billed`);
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-400">No bills found</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="13" class="p-6 text-center text-slate-400">No bills found</td></tr>`;
                 if (cards) cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No bills found</div>`;
                 return;
             }
@@ -3291,8 +3322,9 @@
             tbody.innerHTML = rowData.map(r => `
                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40" data-kind="bill" data-id="${r.b.id}">
                     <td class="p-3.5 font-semibold text-slate-900 dark:text-white col-vendor">${esc(r.vendor?.name || 'Unknown')}${r.b.notes || r.cnHtml ? `<div class="text-[10px] text-slate-400 font-normal mt-0.5">${esc(r.b.notes || '')} ${r.cnHtml}</div>` : ''}<div class="font-normal">${addedByHtml(r.b)}</div></td>
+                    <td class="p-3.5 whitespace-nowrap">${r.b.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(r.b.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
                     <td class="p-3.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">#${esc(r.b.billNo)}</td>
-                    <td class="p-3.5">${r.branchTag}${r.brandTags}</td>
+                    <td class="p-3.5">${r.brandTags || '<span class="text-slate-400">-</span>'}</td>
                     <td class="p-3.5 text-slate-500 whitespace-nowrap">${friendlyDate(r.b.billDate)}</td>
                     <td class="p-3.5 text-slate-500 whitespace-nowrap col-received">${friendlyDate(r.b.receivedDate)}</td>
                     <td class="p-3.5 font-medium text-amber-600 dark:text-amber-400 whitespace-nowrap">${friendlyDate(r.b.dueDate)}</td>
@@ -3334,19 +3366,29 @@
 
         /* ---------- Payments & credits tables ---------- */
 
+        // Branch, Invoice No and Brands of a linked bill, as three table cells
+        function billInfoCells(bill, emptyLabel) {
+            const td = 'p-3.5 text-slate-600 dark:text-slate-300';
+            if (!bill) return `<td class="${td} text-slate-400">-</td><td class="${td}">${esc(emptyLabel)}</td><td class="${td} text-slate-400">-</td>`;
+            const brands = (bill.brands || []).map(br => `<span class="inline-block px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-[10px] font-medium mr-1 mb-0.5">${esc(br)}</span>`).join('');
+            return `<td class="${td} whitespace-nowrap">${bill.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(bill.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
+                <td class="${td} whitespace-nowrap">#${esc(bill.billNo)}</td>
+                <td class="${td}">${brands || '<span class="text-slate-400">-</span>'}</td>`;
+        }
+
         function renderPaymentsTable() {
             const adminView = currentUserRole === 'admin';
             const tbody = document.getElementById('payments-table-tbody');
             const cards = document.getElementById('payments-cards');
             if (dbState.payments.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No payment records found</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No payment records found</td></tr>`;
                 cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No payment records yet. Tap "New Payment" to add one.</div>`;
                 return;
             }
             const pq = (document.getElementById('payment-search')?.value || '').toLowerCase().trim();
             const list = [...dbState.payments].filter(p => paymentMatches(p, pq)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
             if (!list.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No payments match "${esc(pq)}"</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No payments match "${esc(pq)}"</td></tr>`;
                 cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No payments match "${esc(pq)}"</div>`;
                 return;
             }
@@ -3364,7 +3406,7 @@
                         <td class="p-3.5 font-semibold text-slate-900 dark:text-white">${esc(vendor?.name || 'Unknown')}<div class="font-normal">${addedByHtml(p)}</div></td>
                         <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-medium">${esc(p.mode)}</span></td>
                         <td class="p-3.5 text-slate-500">${esc(p.reference || '-')}</td>
-                        <td class="p-3.5 text-slate-600 dark:text-slate-300">${bill ? '#' + esc(bill.billNo) : 'General / On Account'}${p.groupId ? ' <span class="text-[10px] text-slate-400">(split)</span>' : ''}</td>
+                        ${billInfoCells(bill, 'On Account').replace(/(#[^<]*)<\/td>/, `$1${p.groupId ? ' <span class="text-[10px] text-slate-400">(split)</span>' : ''}</td>`)}
                         <td class="p-3.5 text-right font-bold text-emerald-600 whitespace-nowrap">${formatCurrency(p.amount)}</td>
                         <td class="p-3.5 text-center whitespace-nowrap">${actions(p)}</td>
                     </tr>
@@ -3412,7 +3454,7 @@
             }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No credit notes found</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No credit notes found</td></tr>`;
                 cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No credit notes found</div>`;
                 return;
             }
@@ -3429,7 +3471,7 @@
                         <td class="p-3.5 text-slate-500 whitespace-nowrap">${friendlyDate(c.date)}</td>
                         <td class="p-3.5 font-semibold text-slate-900 dark:text-white">${esc(vendor?.name || 'Unknown')}</td>
                         <td class="p-3.5 text-slate-600 dark:text-slate-300">#${esc(c.creditNo)}</td>
-                        <td class="p-3.5 text-slate-600 dark:text-slate-300">${bill ? '#' + esc(bill.billNo + billBrands) : 'General Adjustment'}</td>
+                        ${billInfoCells(bill, 'General Adjustment')}
                         <td class="p-3.5 text-slate-500">${esc(c.reason)}</td>
                         <td class="p-3.5 text-right font-bold text-purple-600 whitespace-nowrap">${formatCurrency(c.amount)}</td>
                         <td class="p-3.5 text-center whitespace-nowrap">${actions(c)}</td>
