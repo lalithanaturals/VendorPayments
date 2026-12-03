@@ -300,7 +300,9 @@
                                 <thead>
                                     <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
                                         <th class="p-3.5">Vendor</th>
-                                        <th class="p-3.5">Bill No.</th>
+                                        <th class="p-3.5">Branch</th>
+                                        <th class="p-3.5 whitespace-nowrap">Invoice No.</th>
+                                        <th class="p-3.5">Brands</th>
                                         <th class="p-3.5">Bill Date</th>
                                         <th class="p-3.5">Due Date</th>
                                         <th class="p-3.5 text-right">Amount</th>
@@ -1510,6 +1512,7 @@
             applyHomeLayout();
             document.getElementById('billForm').addEventListener('input', saveBillDraft);
             document.getElementById('billForm').addEventListener('change', saveBillDraft);
+            setupTableSorting();
             // Warn as soon as an invoice number that already exists for the vendor is entered.
             // Small delay so tapping Cancel/× on the bill form doesn't pop the warning.
             const billNoInput = document.getElementById('bBillNo');
@@ -2752,7 +2755,7 @@
             filtered.sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">No bills match the selected criteria.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No bills match the selected criteria.</td></tr>`;
                 cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No bills due here – all clear.</div>`;
                 return;
             }
@@ -2762,10 +2765,10 @@
                 const bal = getBillBalance(b);
                 return `
                     <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                        <td class="p-3.5 font-semibold text-slate-900 dark:text-white">${esc(vendor?.name || 'Unknown')}${b.branch ? `<span class="ml-1.5 text-[10px] font-medium text-slate-400">${esc(branchShort(b.branch))}</span>` : ''}</td>
-                        <td class="p-3.5 text-slate-600 dark:text-slate-300">#${esc(b.billNo)}</td>
-                        <td class="p-3.5 text-slate-500">${friendlyDate(b.billDate)}</td>
-                        <td class="p-3.5 font-medium text-amber-600 dark:text-amber-400">${friendlyDate(b.dueDate)}</td>
+                        <td class="p-3.5 font-semibold text-slate-900 dark:text-white">${esc(vendor?.name || 'Unknown')}</td>
+                        ${billInfoCells(b, '')}
+                        <td class="p-3.5 text-slate-500 whitespace-nowrap" data-v="${esc(b.billDate || '')}">${friendlyDate(b.billDate)}</td>
+                        <td class="p-3.5 font-medium text-amber-600 dark:text-amber-400 whitespace-nowrap" data-v="${esc(b.dueDate || '')}">${friendlyDate(b.dueDate)}</td>
                         <td class="p-3.5 text-right text-slate-900 dark:text-white">${formatCurrency(b.amount)}</td>
                         <td class="p-3.5 text-right font-bold text-rose-600">${formatCurrency(bal)}</td>
                         <td class="p-3.5 text-center">
@@ -2993,7 +2996,7 @@
 
             const rows = displayTxns.map(t => `
                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td class="p-3 text-slate-500 whitespace-nowrap">${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
+                    <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(t.date || '')}">${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.branch ? esc(t.branch) : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${t.invoice ? '#' + esc(t.invoice) : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
@@ -3237,6 +3240,71 @@
             renderBillsTable();
         }
 
+        /* ---------- Click-to-sort for the other tables (Dashboard, Payments, Credit Notes, Ledger) ---------- */
+        const tableSorts = {};
+        function sortCellValue(td) {
+            const raw = td.dataset.v !== undefined ? td.dataset.v : td.innerText.split('\n')[0].trim();
+            if (raw === '' || raw === '-' || raw === '—') return null;
+            const num = raw.replace(/[₹,\s]/g, '');
+            if (/^-?\d+(\.\d+)?$/.test(num)) return Number(num);
+            return raw.toLowerCase();
+        }
+        function applyTableSort(table, key) {
+            const st = tableSorts[key];
+            table.querySelectorAll('thead th[data-col]').forEach(th => {
+                const on = st && Number(th.dataset.col) === st.col;
+                const arrow = th.querySelector('.sort-arrow');
+                arrow.textContent = on ? (st.dir === 1 ? '▲' : '▼') : '↕';
+                arrow.classList.toggle('text-slate-300', !on);
+                arrow.classList.toggle('text-brand-600', on);
+                th.classList.toggle('text-brand-600', on);
+            });
+            if (!st) return;
+            const tbody = table.tBodies[0];
+            const rows = [...tbody.rows].filter(r => r.cells.length > 1);
+            if (rows.length < 2) return;
+            const val = r => r.cells[st.col] ? sortCellValue(r.cells[st.col]) : null;
+            rows.map((r, i) => ({ r, i, v: val(r) })).sort((a, b) => {
+                if (a.v === null || b.v === null) return a.v === b.v ? a.i - b.i : (a.v === null ? 1 : -1);   // blanks always last
+                const c = typeof a.v === 'number' && typeof b.v === 'number' ? a.v - b.v : String(a.v).localeCompare(String(b.v), undefined, { numeric: true });
+                return c * st.dir || a.i - b.i;
+            }).forEach(x => tbody.appendChild(x.r));
+        }
+        function setupSortableTable(table, key) {
+            if (!table || table.dataset.sortReady) return;
+            table.dataset.sortReady = '1';
+            [...table.tHead.rows[0].cells].forEach((th, i) => {
+                const label = th.innerText.trim();
+                if (/^actions?$/i.test(label)) return;
+                th.dataset.col = i;
+                th.title = 'Sort by ' + label;
+                th.classList.add('cursor-pointer', 'select-none', 'whitespace-nowrap');
+                th.insertAdjacentHTML('beforeend', '<span class="sort-arrow ml-1 text-slate-300">↕</span>');
+                th.addEventListener('click', () => {
+                    const st = tableSorts[key];
+                    tableSorts[key] = st && st.col === i ? { col: i, dir: -st.dir } : { col: i, dir: 1 };
+                    applyTableSort(table, key);
+                });
+            });
+        }
+        function setupTableSorting() {
+            // Lists are redrawn often; re-apply the chosen sort every time a table is redrawn
+            [['dashboard-bills-tbody', 'dashboard'], ['payments-table-tbody', 'payments'], ['credits-table-tbody', 'credits']].forEach(([id, key]) => {
+                const tb = document.getElementById(id);
+                if (!tb) return;
+                const table = tb.closest('table');
+                setupSortableTable(table, key);
+                const obs = new MutationObserver(() => { applyTableSort(table, key); obs.takeRecords(); });
+                obs.observe(tb, { childList: true });
+            });
+            const ledgerView = document.getElementById('vendor-ledger-view');
+            if (ledgerView) {
+                const hook = () => { const t = ledgerView.querySelector('table'); if (t) { setupSortableTable(t, 'ledger'); applyTableSort(t, 'ledger'); } };
+                new MutationObserver(hook).observe(ledgerView, { childList: true });
+                hook();
+            }
+        }
+
         // Click a column heading to sort by it; click again to reverse
         let billSort = { key: null, dir: 1 };
         function sortBillsBy(key) {
@@ -3450,7 +3518,7 @@
                 const bill = dbState.bills.find(b => b.id === p.billId);
                 return `
                     <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40" data-kind="payment" data-id="${p.id}">
-                        <td class="p-3.5 text-slate-500 whitespace-nowrap">${friendlyDate(p.date)}</td>
+                        <td class="p-3.5 text-slate-500 whitespace-nowrap" data-v="${esc(p.date || '')}">${friendlyDate(p.date)}</td>
                         <td class="p-3.5 font-semibold text-slate-900 dark:text-white">${esc(vendor?.name || 'Unknown')}<div class="font-normal">${addedByHtml(p)}</div></td>
                         <td class="p-3.5"><span class="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-medium">${esc(p.mode)}</span></td>
                         <td class="p-3.5 text-slate-500">${esc(p.reference || '-')}</td>
@@ -3516,7 +3584,7 @@
                 const billBrands = bill && bill.brands ? ` [Brands: ${bill.brands.join(', ')}]` : '';
                 return `
                     <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40" data-kind="credit" data-id="${c.id}">
-                        <td class="p-3.5 text-slate-500 whitespace-nowrap">${friendlyDate(c.date)}</td>
+                        <td class="p-3.5 text-slate-500 whitespace-nowrap" data-v="${esc(c.date || '')}">${friendlyDate(c.date)}</td>
                         <td class="p-3.5 font-semibold text-slate-900 dark:text-white">${esc(vendor?.name || 'Unknown')}</td>
                         <td class="p-3.5 text-slate-600 dark:text-slate-300">#${esc(c.creditNo)}</td>
                         ${billInfoCells(bill, 'General Adjustment')}
