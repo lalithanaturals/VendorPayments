@@ -123,6 +123,11 @@
         .modal-overlay:not(.hidden) .sheet { animation: sheetUp .34s cubic-bezier(.2, .9, .25, 1); }
         @media (min-width: 640px) { .modal-overlay:not(.hidden) .sheet { animation: popIn .22s ease-out; } }
         .mnav-btn.text-brand-600 svg { animation: navPop .35s ease-out; }
+        @media (min-width: 1280px) { #vendor-ledger-view table.fit th, #vendor-ledger-view table.fit td { padding: 8px 5px; } #vendor-ledger-view table.fit th:first-child, #vendor-ledger-view table.fit td:first-child { padding-left: 12px; } }
+        /* Popups: frosted blur behind, and never taller than the screen */
+        .modal-overlay { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
+        html.skin-glass .modal-overlay { -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
+        @media (min-width: 768px) { .modal-overlay .sheet { max-height: calc(100vh - 2rem); overflow-y: auto; } }
         /* Sync status: coloured ring behind the LN logo */
         .sync-ring { box-shadow: 0 0 10px -1px currentColor; transition: background-color .3s ease, box-shadow .3s ease; }
         .sync-ring.bg-emerald-500 { color: rgba(16,185,129,.55); }
@@ -305,6 +310,7 @@
             try { anim = (JSON.parse(localStorage.getItem('LN_PAYABLES_SETTINGS') || '{}') || {}).anim || 'full'; } catch (e) {}
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) anim = 'off';
             window.__spStart = performance.now();
+            try { document.documentElement.classList.add('skin-' + (localStorage.getItem('LN_PAYABLES_SKIN') || 'glass')); } catch (e) { document.documentElement.classList.add('skin-glass'); }
             if (anim !== 'off') document.getElementById('splash').classList.add('sp-play');
         })();
     </script>
@@ -542,11 +548,11 @@
                     </div>
 
                     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col h-72 xl:h-[630px] overflow-hidden">
-                            <div id="vendor-list-container" class="flex-1 divide-y divide-slate-100 dark:divide-slate-800 overflow-y-auto"></div>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col self-start overflow-hidden">
+                            <div id="vendor-list-container" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
                         </div>
 
-                        <div class="xl:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[480px] xl:h-[630px] overflow-hidden scroll-mt-4">
+                        <div class="xl:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[320px] self-start overflow-hidden scroll-mt-4">
                             <div id="vendor-ledger-view" class="flex flex-col h-full">
                                 <div class="flex-1 flex items-center justify-center text-slate-400 text-xs">Select a vendor to view ledger</div>
                             </div>
@@ -788,11 +794,11 @@
                             </div>
                             <div>
                                 <div class="flex items-center justify-between mb-1.5">
-                                    <p class="text-[11px] font-semibold text-slate-500">Style</p>
+                                    <p class="text-[11px] font-semibold text-slate-500">Style <span class="font-normal text-slate-400">· for everyone, set by Admin</span></p>
                                     <button type="button" onclick="revertAppearance()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Revert to default</button>
                                 </div>
                                 <div id="skin-grid" class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-                                    <button type="button" data-skin="classic" onclick="setSetting('skin', 'classic')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                    <button type="button" data-skin="classic" onclick=\"setOrgSkin('classic')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
                                         <span class="block h-12 rounded-lg relative overflow-hidden" style="background:#f8fafc">
                                             <span class="absolute left-1.5 top-1.5 right-6 h-3 rounded bg-white border border-slate-200/70"></span>
                                             <span class="absolute left-1.5 bottom-1.5 w-8 h-3 rounded-full" style="background:#16a34a"></span>
@@ -800,7 +806,7 @@
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">Classic</span>
                                     </button>
-                                    <button type="button" data-skin="glass" onclick="setSetting('skin', 'glass')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                    <button type="button" data-skin="glass" onclick=\"setOrgSkin('glass')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
                                         <span class="block h-12 rounded-lg relative overflow-hidden" style="background:linear-gradient(135deg,#c7d2fe,#a5f3fc,#fbcfe8)">
                                             <span class="absolute left-1.5 top-1.5 right-6 h-3 rounded bg-white/60 backdrop-blur border border-slate-200/70"></span>
                                             <span class="absolute left-1.5 bottom-1.5 w-8 h-3 rounded-full" style="background:#2563eb"></span>
@@ -808,7 +814,7 @@
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">Liquid Glass</span>
                                     </button>
-                                    <button type="button" data-skin="ocean" onclick="setSetting('skin', 'ocean')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                    <button type="button" data-skin="ocean" onclick=\"setOrgSkin('ocean')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
                                         <span class="block h-12 rounded-lg relative overflow-hidden" style="background:#f8fafc">
                                             <span class="absolute left-1.5 top-1.5 right-6 h-3 rounded bg-white border border-slate-200/70"></span>
                                             <span class="absolute left-1.5 bottom-1.5 w-8 h-3 rounded-full" style="background:#2563eb"></span>
@@ -816,7 +822,7 @@
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">Ocean</span>
                                     </button>
-                                    <button type="button" data-skin="sunset" onclick="setSetting('skin', 'sunset')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                    <button type="button" data-skin="sunset" onclick=\"setOrgSkin('sunset')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
                                         <span class="block h-12 rounded-lg relative overflow-hidden" style="background:#f8fafc">
                                             <span class="absolute left-1.5 top-1.5 right-6 h-3 rounded bg-white border border-slate-200/70"></span>
                                             <span class="absolute left-1.5 bottom-1.5 w-8 h-3 rounded-full" style="background:#ea580c"></span>
@@ -824,7 +830,7 @@
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">Sunset</span>
                                     </button>
-                                    <button type="button" data-skin="lavender" onclick="setSetting('skin', 'lavender')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                    <button type="button" data-skin="lavender" onclick=\"setOrgSkin('lavender')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
                                         <span class="block h-12 rounded-lg relative overflow-hidden" style="background:#f8fafc">
                                             <span class="absolute left-1.5 top-1.5 right-6 h-3 rounded bg-white border border-slate-200/70"></span>
                                             <span class="absolute left-1.5 bottom-1.5 w-8 h-3 rounded-full" style="background:#7c3aed"></span>
@@ -832,7 +838,7 @@
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">Lavender</span>
                                     </button>
-                                    <button type="button" data-skin="teal" onclick="setSetting('skin', 'teal')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                    <button type="button" data-skin="teal" onclick=\"setOrgSkin('teal')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
                                         <span class="block h-12 rounded-lg relative overflow-hidden" style="background:#f8fafc">
                                             <span class="absolute left-1.5 top-1.5 right-6 h-3 rounded bg-white border border-slate-200/70"></span>
                                             <span class="absolute left-1.5 bottom-1.5 w-8 h-3 rounded-full" style="background:#0d9488"></span>
@@ -840,7 +846,7 @@
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">Teal</span>
                                     </button>
-                                    <button type="button" data-skin="rose" onclick="setSetting('skin', 'rose')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                    <button type="button" data-skin="rose" onclick=\"setOrgSkin('rose')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
                                         <span class="block h-12 rounded-lg relative overflow-hidden" style="background:#f8fafc">
                                             <span class="absolute left-1.5 top-1.5 right-6 h-3 rounded bg-white border border-slate-200/70"></span>
                                             <span class="absolute left-1.5 bottom-1.5 w-8 h-3 rounded-full" style="background:#e11d48"></span>
@@ -1284,13 +1290,14 @@
 
     <!-- Bill Modal -->
     <div id="billModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center sm:p-4 hidden modal-overlay">
-        <div class="bg-white dark:bg-slate-900 sheet rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 sheet rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg md:max-w-3xl w-full p-5 md:p-6 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 id="billModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Record Bill</h3>
                 <button onclick="cancelModal('billModal')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <form id="billForm" onsubmit="handleBillSubmit(event)" class="space-y-3.5">
+            <form id="billForm" onsubmit="handleBillSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3.5">
                 <input type="hidden" id="billId">
+                <div class="space-y-3">
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Vendor *</label>
@@ -1307,16 +1314,7 @@
                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">Branch *</label>
                     <select id="bBranch" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
                 </div>
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="block text-[11px] font-semibold text-slate-500">Brand Name(s) * (Select multiple or add new)</label>
-                        <button type="button" onclick="addNewBrandPrompt()" class="text-[11px] text-brand-600 dark:text-brand-400 font-semibold hover:underline flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="plus-circle" class="w-3 h-3"></i> Add New Brand
-                        </button>
-                    </div>
-                    <div id="bBrandContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-slate-100 dark:bg-slate-800 rounded-xl max-h-32 overflow-y-auto"></div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-3 gap-2">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bill Date *</label>
                         <input type="date" id="bBillDate" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
@@ -1330,17 +1328,26 @@
                         <input type="date" id="bDueDate" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount (₹) *</label>
+<label class="block text-[11px] font-semibold text-slate-500 mb-1">Amount (₹) *</label>
                         <input type="number" inputmode="decimal" step="0.01" min="0" id="bAmount" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="0.00">
                     </div>
+                </div>
+                <div class="space-y-3">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-[11px] font-semibold text-slate-500">Brand Name(s) * (Select multiple or add new)</label>
+                        <button type="button" onclick="addNewBrandPrompt()" class="text-[11px] text-brand-600 dark:text-brand-400 font-semibold hover:underline flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-3 h-3"></i> Add New Brand
+                        </button>
+                    </div>
+                    <div id="bBrandContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-x-2 gap-y-1.5 p-3 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+                </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Attach Photo / Invoice</label>
                         <input type="file" id="bPhotoFile" accept="image/*,application/pdf" onchange="handleBillPhotoUpload(event)" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-50 file:text-brand-700 dark:file:bg-brand-950/40 dark:file:text-brand-300 hover:file:bg-brand-100 cursor-pointer">
                         <input type="hidden" id="bPhotoBase64">
                     </div>
-                </div>
                 <div id="billPhotoPreview" class="hidden flex items-center justify-between p-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs">
                     <span id="billPhotoLabel" class="text-emerald-600 font-medium">Attachment ready</span>
                     <button type="button" onclick="clearBillPhoto()" class="text-rose-500 font-semibold hover:underline cursor-pointer">Remove</button>
@@ -1349,7 +1356,8 @@
                     <label class="block text-[11px] font-semibold text-slate-500 mb-1">Notes / Description</label>
                     <textarea id="bNotes" rows="2" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="Item details..."></textarea>
                 </div>
-                <div class="flex justify-end space-x-2 pt-2">
+                </div>
+                <div class="md:col-span-2 flex justify-end gap-2 pt-1">
                     <button type="button" onclick="cancelModal('billModal')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 cursor-pointer">Cancel</button>
                     <button type="submit" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Save Bill</button>
                 </div>
@@ -1614,7 +1622,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v9.7';
+        const APP_VERSION = 'v9.8';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -3280,9 +3288,9 @@
             if (id !== selectedVendorIdForLedger) { ledgerBrand = 'all'; ledgerBranch = 'all'; }
             selectedVendorIdForLedger = id;
             renderVendorList();
-            if (window.innerWidth < 1280) {
-                document.getElementById('vendor-ledger-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            // Bring the ledger into view if it is above (or below) the screen
+            const lv = document.getElementById('vendor-ledger-view');
+            if (lv) { const r = lv.getBoundingClientRect(); if (r.top < 60 || r.top > window.innerHeight * 0.6) lv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         }
 
         function vendorBrands(vendorId) {
@@ -3351,7 +3359,7 @@
             }
             dbState.bills.filter(b => b.vendorId === vendor.id && (!byBrand || brandBillIds.has(b.id))).forEach(b => {
                 const brandStr = (b.brands || []).join(', ');
-                rawTxns.push({ date: b.billDate, sortKey: b.billDate + '1', branch: b.branch || '', invoice: b.billNo, brands: brandStr, desc: `Bill${b.notes ? ' (' + b.notes + ')' : ''}`, debit: Number(b.amount), credit: 0 });
+                rawTxns.push({ billId: b.id, date: b.billDate, sortKey: b.billDate + '1', branch: b.branch || '', invoice: b.billNo, brands: brandStr, desc: `Bill${b.notes ? ' (' + b.notes + ')' : ''}`, debit: Number(b.amount), credit: 0 });
             });
             const generalCreditHere = c => !c.billId && (brand || 'all') === 'all' && branch && branch !== 'all' && (c.branch || '__none__') === branch;
             dbState.credits.filter(c => c.vendorId === vendor.id && (!byBrand || brandBillIds.has(c.billId) || generalCreditHere(c))).forEach(c => {
@@ -3413,12 +3421,13 @@
                 <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(t.date || '')}">${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap" title="${esc(t.branch || '')}">${t.branch ? esc(branchShort(t.branch)) : '-'}</td>
-                    <td class="p-3 text-slate-600 dark:text-slate-300">${t.invoice ? '#' + esc(t.invoice) : '-'}</td>
+                    <td class="p-3 text-slate-600 dark:text-slate-300">${t.invoice ? '#' + esc(t.invoice).replace(/\//g, '/<wbr>') : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
                     <td class="p-3 text-slate-900 dark:text-white font-medium">${esc(t.desc)}</td>
                     <td class="p-3 text-right text-slate-900 dark:text-white whitespace-nowrap">${t.debit ? formatCurrency(t.debit) : '-'}</td>
                     <td class="p-3 text-right text-emerald-600 whitespace-nowrap">${t.credit ? formatCurrency(t.credit) : '-'}</td>
                     <td class="p-3 text-right font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</td>
+                    <td class="p-3 text-center whitespace-nowrap">${ledgerBillActions(t)}</td>
                 </tr>
             `).join('');
 
@@ -3468,14 +3477,15 @@
                         <button onclick="checkAdminAction(downloadAllVendorsMultiSheetExcel)" title="Download All Vendors (Multi-Sheet Excel)" class="px-3 py-1.5 rounded-xl ${adminView ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : btnCls} text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer">${lockIcon || '<i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>'}<span>All Vendors Excel</span></button>
                     </div>
                 </div>
-                <div class="sm:hidden flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                <div class="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
                     ${displayTxns.length ? displayTxns.map(t => `
                     <div class="px-4 py-3 text-xs">
                         <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${esc(t.desc)}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
                         <div class="flex justify-between gap-3 mt-0.5 text-[11px] text-slate-500"><span>${t.date ? formatDateDDMMYYYY(t.date) : '—'}${t.branch ? ' · ' + esc(branchShort(t.branch)) : ''}${t.invoice ? ' · #' + esc(t.invoice) : ''}${t.brands ? ' · ' + esc(t.brands) : ''}</span><span class="whitespace-nowrap ${t.credit ? 'text-emerald-600' : ''}">${t.debit ? '+' + formatCurrency(t.debit) : '−' + formatCurrency(t.credit)}</span></div>
+                        ${t.billId ? `<div class="mt-2 flex justify-end">${ledgerBillActions(t)}</div>` : ''}
                     </div>`).join('') : `<p class="p-6 text-center text-slate-400 text-xs">No transactions in the selected range</p>`}
                 </div>
-                <div class="hidden sm:block flex-1 overflow-y-auto overflow-x-hidden">
+                <div class="hidden sm:block overflow-x-hidden">
                     <table class="fit w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
@@ -3487,15 +3497,30 @@
                                 <th class="p-3 text-right whitespace-nowrap">Debit (+)</th>
                                 <th class="p-3 text-right whitespace-nowrap">Credit (-)</th>
                                 <th class="p-3 text-right">Balance</th>
+                                <th class="p-3 text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            ${rows || `<tr><td colspan="8" class="p-6 text-center text-slate-400">${byBrand ? 'No ' + esc(filterName) + ' entries in the selected date range' : 'No transactions recorded in the selected date range'}</td></tr>`}
+                            ${rows || `<tr><td colspan="9" class="p-6 text-center text-slate-400">${byBrand ? 'No ' + esc(filterName) + ' entries in the selected date range' : 'No transactions recorded in the selected date range'}</td></tr>`}
                         </tbody>
                     </table>
                 </div>
             `;
             refreshIcons();
+        }
+
+        // Pay / Edit / Delete buttons for a bill line in the vendor ledger
+        function ledgerBillActions(t) {
+            if (!t.billId) return '';
+            const b = dbState.bills.find(x => x.id === t.billId);
+            if (!b) return '';
+            const bal = getBillBalance(b);
+            const btn = 'inline-flex items-center px-2 py-1 rounded-lg text-[11px] font-semibold cursor-pointer';
+            return `<span class="inline-flex items-center gap-0.5">
+                ${bal > 0 ? `<button type="button" onclick="openPayForBill('${b.id}')" class="${btn} bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100" title="Pay this bill">Pay</button>` : `<span class="${btn} text-emerald-600 cursor-default" title="Fully paid">Paid</span>`}
+                <button type="button" onclick="triggerEditBill('${b.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-brand-600 hover:bg-brand-50 cursor-pointer" title="Edit bill"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="deleteBill('${b.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Delete bill"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </span>`;
         }
 
         function formatDateDDMMYYYY(dateStr) {
@@ -4067,7 +4092,7 @@
             try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) { saved = {}; }
             appSettings = Object.assign({
                 theme: localStorage.getItem('lalitha_theme') === 'dark' ? 'dark' : 'light',   // keeps the old dark-mode choice
-                textSize: 'm', anim: 'full', vibration: true, skin: 'classic',
+                textSize: 'm', anim: 'full', vibration: true,
                 sheetUrl: DEFAULT_SHEET_URL, sheetKey: '', autoBackup: true,
                 lastBackupAt: null, lastBackupError: '', pendingBackup: false,
                 deviceRole: 'shared', deviceName: '', autoLockMin: 5
@@ -4092,7 +4117,8 @@
             const html = document.documentElement;
             const dark = appSettings.theme === 'dark' || (appSettings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
             html.classList.toggle('dark', dark);
-            const skin = appSettings.skin || 'classic';
+            const skin = orgSkin();
+            try { localStorage.setItem('LN_PAYABLES_SKIN', skin); } catch (e) {}
             [...html.classList].filter(c => c.startsWith('skin-')).forEach(c => html.classList.remove(c));
             html.classList.add('skin-' + skin);
             html.style.fontSize = { s: '14px', m: '16px', l: '18px' }[appSettings.textSize] || '16px';
@@ -4102,15 +4128,28 @@
             document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f172a' : accent);
         }
 
-        // Back to how the app looked originally (Classic green, Light, normal text, full animations)
+        // The style (Liquid Glass, Classic, Ocean …) is ONE setting for the whole business:
+        // Admin picks it and it syncs to every phone and computer, managers included. Default: Liquid Glass.
+        function orgSkin() { return (dbState.config && dbState.config.skin) || 'glass'; }
+        function setOrgSkin(k) {
+            if (!isAdmin()) { checkAdminAction(() => setOrgSkin(k)); return; }
+            if (!commit(() => { cfg().skin = k; })) return;
+            applySettings(); renderSettings();
+            if (sheetReady() && navigator.onLine) syncNow(false);
+            showToast('Style changed for everyone');
+        }
+
+        // Back to the original look: Classic green for everyone (Admin), and Light / normal text / full animations on this device
         function revertAppearance() {
-            Object.assign(appSettings, { skin: 'classic', theme: 'light', textSize: 'm', anim: 'full' });
-            saveSettings(); applySettings(); renderSettings();
-            showToast('Appearance reverted to default');
+            Object.assign(appSettings, { theme: 'light', textSize: 'm', anim: 'full' });
+            saveSettings();
+            if (isAdmin()) { commit(() => { cfg().skin = 'classic'; }); if (sheetReady() && navigator.onLine) syncNow(false); }
+            applySettings(); renderSettings();
+            showToast(isAdmin() ? 'Appearance reverted to default for everyone' : 'This device reverted to default (the style is set by Admin)');
         }
 
         function renderSettings() {
-            document.querySelectorAll('.skin-card').forEach(c => c.classList.toggle('on', (appSettings.skin || 'classic') === c.dataset.skin));
+            document.querySelectorAll('.skin-card').forEach(c => c.classList.toggle('on', orgSkin() === c.dataset.skin));
             document.querySelectorAll('.seg').forEach(seg => {
                 seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', appSettings[seg.dataset.setting] === b.dataset.val));
             });
@@ -4761,6 +4800,7 @@
                 email: Object.assign({}, DEFAULT_CONFIG.email, c.email || {})
             };
             if (c.pinReset && typeof c.pinReset === 'object') dbState.config.pinReset = c.pinReset;
+            if (typeof c.skin === 'string') dbState.config.skin = c.skin;   // style chosen by Admin, shared by every device
             if (!dbState.config.paymentModes.includes(dbState.config.defaultMode)) dbState.config.defaultMode = dbState.config.paymentModes[0];
         }
         function cfg() { if (!dbState.config) ensureConfig(); return dbState.config; }
@@ -4998,7 +5038,7 @@
         function managerVendorCard(vendor) {
             const bills = dbState.bills.filter(b => b.vendorId === vendor.id).sort((a, b) => (b.billDate || '').localeCompare(a.billDate || ''));
             return `
-                <div class="p-4 space-y-3 overflow-y-auto">
+                <div class="p-4 space-y-3">
                     <div>
                         <h3 class="font-bold text-sm text-slate-900 dark:text-white">${esc(vendor.name)}</h3>
                         <p class="text-[11px] text-slate-400">Contact: ${esc(vendor.contactPerson || '-')} | Phone: ${esc(vendor.phone || '-')} | GST: ${esc(vendor.gstin || '-')}</p>
@@ -5668,6 +5708,7 @@
             reattachPhotos(merged, local);
             dbState = merged;
             normalizeState();
+            applySettings();   // style may have been changed on another device
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(dbState)); } catch (e) { console.warn('Could not store synced data', e); }
             syncBase = sharedView(dbState);
             if (JSON.stringify(sharedView(dbState)) !== before) {
