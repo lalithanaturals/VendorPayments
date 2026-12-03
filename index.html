@@ -1148,9 +1148,11 @@
                     <input type="password" inputmode="numeric" pattern="[0-9]*" id="adminPinInput" maxlength="4" autocomplete="off" class="w-full text-center tracking-widest text-base font-bold px-3 py-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="****">
                 </div>
                 <div id="pinResetWrap" class="hidden rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 p-3 space-y-2">
-                    <p class="text-[11px] text-slate-700 dark:text-slate-300">On a device that is already in <b>Admin</b> mode (e.g. your computer) open <b>Settings → Admin PIN → Create reset code</b>. Type that 6-digit code here, then choose a new PIN.</p>
+                    <p class="text-[11px] text-slate-700 dark:text-slate-300">We will email a 6-digit OTP to the owner's email address. Type it here, then choose a new PIN.</p>
+                    <button type="button" id="pinOtpSendBtn" onclick="requestPinOtp()" class="w-full py-2.5 rounded-xl border border-brand-600 text-brand-700 dark:text-brand-300 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="mail" class="w-4 h-4"></i>Email me an OTP</button>
                     <input type="text" inputmode="numeric" pattern="[0-9]*" id="pinResetCode" maxlength="6" autocomplete="off" class="w-full text-center tracking-[0.4em] text-base font-bold px-3 py-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-300 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="------">
-                    <button type="button" id="pinResetBtn" onclick="usePinResetCode()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer">Use reset code</button>
+                    <button type="button" id="pinResetBtn" onclick="usePinResetCode()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer">Verify code</button>
+                    <p class="text-[10px] text-slate-500">No email? On a device already in Admin mode open Settings → Admin PIN → <b>Create reset code</b> and type that code here instead.</p>
                 </div>
                 <button type="button" id="forgotPinLink" onclick="toggleForgotPin()" class="text-[11px] font-semibold text-brand-700 dark:text-brand-400 hover:underline cursor-pointer">Forgot PIN?</button>
                 <div id="adminPinConfirmWrap" class="hidden">
@@ -1389,7 +1391,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v9.0';
+        const APP_VERSION = 'v9.2';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1807,6 +1809,7 @@
             document.getElementById('forgotPinLink').classList.toggle('hidden', create);
             document.getElementById('pinResetWrap').classList.add('hidden');
             document.getElementById('pinResetCode').value = '';
+            showPinResetNote('');
             openModal('adminPinModal');
         }
 
@@ -1891,6 +1894,34 @@
             }
         }
 
+        // Forgot PIN → the Google Sheet script emails a one-time code to the owner (address is fixed in the script)
+        let pinOtpSent = false;
+        async function requestPinOtp() {
+            if (!sheetReady()) { const m = 'This device is not connected to the Google Sheet, so it cannot send an OTP.'; showPinResetNote(m); showToast(m, 'error'); return; }
+            if (!navigator.onLine) { const m = 'No internet – connect and try again.'; showPinResetNote(m); showToast(m, 'error'); return; }
+            const btn = document.getElementById('pinOtpSendBtn');
+            btn.disabled = true; btn.innerText = 'Sending...';
+            let res = null;
+            try { res = await sheetPost({ action: 'pinOtp', key: appSettings.sheetKey, device: appSettings.deviceName || (/iPhone|Android/i.test(navigator.userAgent) ? 'a phone' : 'a computer') }); }
+            catch (e) { res = { ok: false, error: String(e.message || e) }; }
+            btn.disabled = false; btn.innerHTML = '<i data-lucide="mail" class="w-4 h-4"></i>Email me the OTP again'; refreshIcons();
+            if (res && res.ok) {
+                pinOtpSent = true;
+                const m = `OTP sent to ${res.to || 'the owner email'} – valid ${res.minutes || 10} minutes.`;
+                showPinResetNote(m, true); showToast(m);
+                document.getElementById('pinResetCode').focus();
+            } else {
+                const err = (res && res.error) || 'No reply from Google';
+                const m = /Unknown action/i.test(err) ? 'The Google Sheet script needs the email add-on (LN-email-addon.gs) – ask the owner to add it.' : 'Could not send the OTP: ' + syncErrorText(err);
+                showPinResetNote(m); showToast(m, 'error');
+            }
+        }
+        function showPinResetNote(msg, good) {
+            let el = document.getElementById('pinResetNote');
+            if (!el) { document.getElementById('pinResetBtn').insertAdjacentHTML('afterend', '<p id="pinResetNote" class="text-[11px] font-semibold text-rose-600"></p>'); el = document.getElementById('pinResetNote'); }
+            el.innerText = msg || '';
+            el.className = 'text-[11px] font-semibold ' + (good ? 'text-brand-700 dark:text-brand-300' : 'text-rose-600');
+        }
         function toggleForgotPin() {
             const w = document.getElementById('pinResetWrap');
             w.classList.toggle('hidden');
@@ -1909,8 +1940,16 @@
             const box = document.getElementById('pinResetCodeBox');
             box.innerHTML = `<p class="text-[11px] text-slate-500">Reset code (valid 24 hours, works once):</p><p class="text-2xl font-bold tracking-[0.3em] text-brand-700 dark:text-brand-300 my-1">${code}</p><p class="text-[11px] text-slate-500">On the phone: Admin PIN box → <b>Forgot PIN?</b> → enter this code → choose a new PIN.</p>`;
             box.classList.remove('hidden');
-            await syncNow(false);
-            showToast('Reset code created and synced');
+            const t0 = Date.now(), wait = () => new Promise(r => setTimeout(r, 300));
+            while (syncing && Date.now() - t0 < 8000) await wait();
+            appSettings.pendingBackup = true;   // make sure the code is sent, not just checked
+            const ok = await syncNow(false);
+            while (syncing && Date.now() - t0 < 15000) await wait();
+            if (ok || (!appSettings.lastBackupError && !appSettings.pendingBackup)) showToast('Reset code created and sent to the Google Sheet');
+            else {
+                box.insertAdjacentHTML('beforeend', `<p class="mt-2 text-[11px] font-semibold text-rose-600">Could not send it to the Google Sheet${appSettings.lastBackupError ? ': ' + esc(appSettings.lastBackupError) : ''}. Tap the LN logo to sync, then try the code on the phone.</p>`);
+                showToast('Code created, but sync failed – see the note', 'error');
+            }
         }
 
         // Phone: check the code against the latest synced copy, then let the user create a new PIN
@@ -1920,6 +1959,21 @@
             if (!/^[0-9]{6}$/.test(code)) { showToast('The reset code has 6 digits', 'error'); inp.focus(); return; }
             if (Date.now() < pinLockedUntil) { showToast(`Too many wrong tries. Wait ${Math.ceil((pinLockedUntil - Date.now()) / 1000)}s.`, 'error'); return; }
             const btn = document.getElementById('pinResetBtn');
+            // An emailed OTP is checked by the Google Sheet script
+            if (pinOtpSent) {
+                btn.disabled = true; btn.innerText = 'Checking...';
+                let res = null;
+                try { res = await sheetPost({ action: 'pinOtpVerify', key: appSettings.sheetKey, code }); } catch (e) { res = { ok: false, error: syncErrorText(String(e.message || e)) }; }
+                btn.disabled = false; btn.innerText = 'Verify code';
+                if (res && res.ok) { pinOtpSent = false; pinResetSuccess(); return; }
+                // not an OTP? maybe it is a reset code from an Admin device – try that below
+                if (!(cfg().pinReset && cfg().pinReset.hash)) {
+                    pinFails++;
+                    if (pinFails >= 5) { pinLockedUntil = Date.now() + 30000; pinFails = 0; }
+                    const msg = (res && res.error) || 'Could not check the OTP';
+                    showPinResetNote(msg); showToast(msg, 'error'); inp.value = ''; inp.focus(); return;
+                }
+            }
             btn.disabled = true; btn.innerText = 'Checking...';
             try {
                 // Pull the latest shared data first (wait for any sync already running)
@@ -1928,9 +1982,18 @@
                 await syncNow(false);
                 while (syncing && Date.now() - t0 < 15000) await wait();
             } catch (e) {}
-            btn.disabled = false; btn.innerText = 'Use reset code';
+            btn.disabled = false; btn.innerText = 'Verify code';
             const rec = cfg().pinReset;
-            if (!rec || !rec.hash) { showToast(sheetReady() ? 'No reset code found yet. Create one on the Admin device, wait a moment, and try again.' : 'This phone is not connected to the Google Sheet, so it cannot receive a reset code.', 'error'); return; }
+            if (!rec || !rec.hash) {
+                let why;
+                if (!sheetReady()) why = 'This phone is not connected to the Google Sheet, so it cannot receive a reset code.';
+                else if (!navigator.onLine) why = 'This phone is offline. Connect to the internet and try again.';
+                else if (appSettings.lastBackupError) why = `This phone could not sync with the Google Sheet (${appSettings.lastBackupError}), so the code has not arrived.`;
+                else why = 'No reset code found yet. Create one on the Admin device, wait a moment, and try again.';
+                showPinResetNote(why);
+                showToast(why, 'error');
+                return;
+            }
             if (Date.now() > Number(rec.expires || 0)) { showToast('This reset code has expired. Create a new one on the Admin device.', 'error'); return; }
             if ((await hashPin(code, rec.salt)) !== rec.hash) {
                 pinFails++;
@@ -1940,10 +2003,13 @@
             // Code is good: use it up (so it works only once) and set a new PIN on this phone
             commit(() => { delete cfg().pinReset; });
             syncNow(false);
+            pinResetSuccess();
+        }
+        function pinResetSuccess() {
             try { localStorage.removeItem(PIN_KEY); } catch (e) {}
             pinFails = 0;
-            openPinModal('');
-            showToast('Code accepted – choose a new Admin PIN for this phone');
+            openPinModal('Choose a new Admin PIN for this device.');
+            showToast('Code accepted – choose a new Admin PIN');
         }
 
         async function handleChangePin(e) {
@@ -2475,6 +2541,7 @@
             if (!ok) return;
             try { localStorage.setItem('LN_PAYABLES_LAST_BRANCH', branch); } catch (err) {}
             if (!editingId) clearBillDraft();
+            notifyRecord('bill', record, existingIdx >= 0);
             showToast(existingIdx >= 0 ? 'Bill updated successfully' : 'Bill recorded successfully');
             closeModal('billModal');
             refreshAll();
@@ -2646,6 +2713,7 @@
                 const i = dbState.credits.findIndex(c => c.id === id);
                 if (i >= 0) dbState.credits[i] = rec; else dbState.credits.push(rec);
             })) return;
+            notifyRecord('credit', rec, !!editingId);
             closeModal('creditModal');
             showToast(editingId ? 'Credit note updated' : (billId ? 'Credit note recorded and deducted from invoice balance' : 'Credit note recorded'));
             refreshAll();
@@ -5380,6 +5448,44 @@
             return msg;
         }
 
+        /* ---------- Email each new / edited bill and credit note (sent by the Google Sheet script) ---------- */
+        const MAIL_QUEUE_KEY = 'LN_PAYABLES_MAIL_QUEUE';
+        function mailQueue() { try { return JSON.parse(localStorage.getItem(MAIL_QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+        function saveMailQueue(q) { try { localStorage.setItem(MAIL_QUEUE_KEY, JSON.stringify(q.slice(-200))); } catch (e) {} }
+        function notifyRecord(kind, rec, edited) {
+            try {
+                const v = dbState.vendors.find(x => x.id === rec.vendorId);
+                const bill = kind === 'credit' ? dbState.bills.find(b => b.id === rec.billId) : null;
+                const who = (rec.editedBy || rec.addedBy || {});
+                const r = kind === 'bill'
+                    ? { vendor: v ? v.name : '', billNo: rec.billNo, branch: rec.branch || '', brands: (rec.brands || []).join(', '), billDate: formatDateDDMMYYYY(rec.billDate), receivedDate: formatDateDDMMYYYY(rec.receivedDate), dueDate: formatDateDDMMYYYY(rec.dueDate), amount: rec.amount, notes: rec.notes || '', hasFile: !!(rec.photo || rec.photoKey), by: who.by || '' }
+                    : { vendor: v ? v.name : '', creditNo: rec.creditNo, branch: rec.branch || (bill && bill.branch) || '', billNo: bill ? bill.billNo : '', brands: bill ? (bill.brands || []).join(', ') : '', date: formatDateDDMMYYYY(rec.date), amount: rec.amount, reason: rec.reason || '', by: who.by || '' };
+                const q = mailQueue();
+                q.push({ kind, edited: !!edited, record: r, device: appSettings.deviceName || '', at: Date.now() });
+                saveMailQueue(q);
+                flushMailQueue();
+            } catch (e) { /* never block saving because of email */ }
+        }
+        let mailFlushing = false;
+        async function flushMailQueue() {
+            if (mailFlushing || !sheetReady() || !navigator.onLine) return;
+            mailFlushing = true;
+            try {
+                let q = mailQueue();
+                while (q.length) {
+                    const m = q[0];
+                    const res = await sheetPost({ action: 'notify', key: appSettings.sheetKey, kind: m.kind, edited: m.edited, record: m.record, device: m.device });
+                    if (!res || !res.ok) {
+                        if (res && /Unknown action/i.test(res.error || '')) { appSettings.mailError = 'Add the email add-on to the Google Sheet script'; saveSettings(); }
+                        break;   // try again later
+                    }
+                    q = mailQueue(); q.shift(); saveMailQueue(q);
+                    appSettings.mailError = '';
+                }
+            } catch (e) { /* offline – retried on next sync */ }
+            finally { mailFlushing = false; }
+        }
+
         async function syncNow(manual) {
             if (!sheetReady()) {
                 if (manual) showToast('Connect your Google Sheet first (Settings → Backup & Sync)', 'error');
@@ -5427,6 +5533,7 @@
                 if (pushing && !more) appSettings.liveSyncDone = true;
                 saveSettings();
                 setSyncDot('ok');
+                if (mailQueue().length) setTimeout(flushMailQueue, 300);
                 if (manual) showToast('Synced – all devices up to date');
                 return true;
             } catch (err) {
@@ -5483,7 +5590,8 @@
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'visible' && sheetReady() && navigator.onLine) syncNow(false);
             });
-            window.addEventListener('online', () => { updateBackupStatus(); if (sheetReady()) syncNow(false); });
+            window.addEventListener('online', () => { updateBackupStatus(); if (sheetReady()) { syncNow(false); flushMailQueue(); } });
+            setTimeout(flushMailQueue, 3000);
             window.addEventListener('offline', updateBackupStatus);
             updateSyncDot();
             if (sheetReady() && navigator.onLine) setTimeout(() => syncNow(false), 800);
