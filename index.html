@@ -1301,7 +1301,12 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Vendor *</label>
-                        <select id="bVendorId" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
+                        <select id="bVendorId" class="hidden" tabindex="-1" aria-hidden="true"></select>
+                        <div class="relative">
+                            <input type="text" id="bVendorSearch" autocomplete="off" placeholder="Type vendor name…" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white pr-8" role="combobox" aria-expanded="false">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none"></i>
+                            <div id="bVendorList" class="hidden absolute left-0 min-w-full w-72 max-w-[85vw] top-full mt-1 z-30 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl py-1 text-xs" role="listbox"></div>
+                        </div>
                         <button type="button" id="bNewVendorBtn" onclick="addVendorFromBill()" class="mt-1.5 text-[11px] text-brand-600 dark:text-brand-400 font-semibold hover:underline inline-flex items-center gap-1 py-1 cursor-pointer"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i>New Vendor</button>
                     </div>
                     <div>
@@ -1335,13 +1340,14 @@
                 </div>
                 <div class="space-y-3">
                 <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="block text-[11px] font-semibold text-slate-500">Brand Name(s) * (Select multiple or add new)</label>
-                        <button type="button" onclick="addNewBrandPrompt()" class="text-[11px] text-brand-600 dark:text-brand-400 font-semibold hover:underline flex items-center gap-1 cursor-pointer">
-                            <i data-lucide="plus-circle" class="w-3 h-3"></i> Add New Brand
-                        </button>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Brand Name(s) *</label>
+                    <div id="bBrandChips" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+                    <div class="relative">
+                        <input type="text" id="bBrandSearch" autocomplete="off" placeholder="Type brand name to add…" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white pr-8" role="combobox" aria-expanded="false">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none"></i>
+                        <div id="bBrandList" class="hidden absolute left-0 right-0 top-full mt-1 z-30 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl py-1 text-xs" role="listbox"></div>
                     </div>
-                    <div id="bBrandContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-x-2 gap-y-1.5 p-3 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+                    <div id="bBrandContainer" class="hidden"></div>
                 </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Attach Photo / Invoice</label>
@@ -1622,7 +1628,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v9.8';
+        const APP_VERSION = 'v9.9';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1745,6 +1751,7 @@
             applyHomeLayout();
             document.getElementById('billForm').addEventListener('input', saveBillDraft);
             document.getElementById('billForm').addEventListener('change', saveBillDraft);
+            setupBillPickers();
             setupTableSorting();
             // Warn as soon as an invoice number that already exists for the vendor is entered.
             // Small delay so tapping Cancel/× on the bill form doesn't pop the warning.
@@ -2438,6 +2445,126 @@
             renderBillsTable();
         }
 
+
+        /* ---------- Type-to-search pickers (Record Bill: vendor and brands) ---------- */
+        // A small dropdown under a text box: arrow keys / Enter / Esc work, last row adds a new name.
+        function makePicker(input, list, opts) {
+            let items = [], active = 0;
+            const close = () => { list.classList.add('hidden'); input.setAttribute('aria-expanded', 'false'); };
+            const render = () => {
+                const q = input.value.trim().toLowerCase();
+                const all = opts.options();
+                const starts = all.filter(o => o.label.toLowerCase().startsWith(q));
+                const has = all.filter(o => !o.label.toLowerCase().startsWith(q) && o.label.toLowerCase().includes(q));
+                items = starts.concat(has).slice(0, 60);
+                const exact = all.some(o => o.label.toLowerCase() === q) || opts.isExact?.(q);
+                if (q && !exact) items.push({ add: true, label: input.value.trim() });
+                active = 0;
+                list.innerHTML = items.length ? items.map((o, i) => o.add
+                    ? `<div data-i="${i}" role="option" class="pk-row px-3 py-2 cursor-pointer flex items-center gap-2 font-semibold text-brand-700 dark:text-brand-300 border-t border-slate-100 dark:border-slate-700"><span class="w-4 h-4 rounded-full bg-brand-600 text-white text-[11px] leading-4 text-center">+</span>${esc(opts.addLabel)} “${esc(o.label)}”</div>`
+                    : `<div data-i="${i}" role="option" class="pk-row px-3 py-2 cursor-pointer text-slate-800 dark:text-slate-100">${highlight(o.label, q)}${o.sub ? `<span class="ml-1.5 text-[10px] text-slate-400">${esc(o.sub)}</span>` : ''}</div>`).join('')
+                    : `<div class="px-3 py-2 text-slate-400">${esc(opts.emptyText || 'Nothing found')}</div>`;
+                paint();
+                list.classList.remove('hidden'); input.setAttribute('aria-expanded', 'true');
+            };
+            const paint = () => list.querySelectorAll('.pk-row').forEach(r => {
+                const on = Number(r.dataset.i) === active;
+                r.classList.toggle('bg-brand-50', on); r.classList.toggle('dark:bg-slate-700', on);
+                if (on) r.scrollIntoView({ block: 'nearest' });
+            });
+            const choose = i => { const o = items[i]; if (!o) return; close(); if (o.add) opts.onAdd(o.label); else opts.onPick(o); };
+            input.addEventListener('focus', () => { if (opts.selectOnFocus) input.select(); render(); });
+            input.addEventListener('input', render);
+            input.addEventListener('keydown', e => {
+                if (e.key === 'ArrowDown') { e.preventDefault(); if (list.classList.contains('hidden')) render(); else { active = Math.min(active + 1, items.length - 1); paint(); } }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); paint(); }
+                else if (e.key === 'Enter') { if (!list.classList.contains('hidden') && items.length) { e.preventDefault(); choose(active); } }
+                else if (e.key === 'Escape') { if (!list.classList.contains('hidden')) { e.stopPropagation(); close(); } }
+            });
+            list.addEventListener('mousedown', e => { const r = e.target.closest('.pk-row'); if (r) { e.preventDefault(); choose(Number(r.dataset.i)); } });
+            input.addEventListener('blur', () => setTimeout(() => { close(); opts.onBlur?.(); }, 120));
+            return { render, close };
+        }
+        function highlight(label, q) {
+            if (!q) return esc(label);
+            const i = label.toLowerCase().indexOf(q);
+            if (i < 0) return esc(label);
+            return esc(label.slice(0, i)) + '<b class="text-brand-700 dark:text-brand-300">' + esc(label.slice(i, i + q.length)) + '</b>' + esc(label.slice(i + q.length));
+        }
+
+        // Vendor box shows the chosen vendor's name; the hidden <select id="bVendorId"> still holds the value
+        function syncVendorSearch() {
+            const inp = document.getElementById('bVendorSearch'); if (!inp || document.activeElement === inp) return;
+            const v = dbState.vendors.find(x => x.id === document.getElementById('bVendorId').value);
+            inp.value = v ? v.name : '';
+        }
+        function pickBillVendor(id) {
+            const sel = document.getElementById('bVendorId');
+            if (![...sel.options].some(o => o.value === id)) populateVendorDropdowns();
+            sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true }));
+            const v = dbState.vendors.find(x => x.id === id);
+            document.getElementById('bVendorSearch').value = v ? v.name : '';
+        }
+        function setupBillPickers() {
+            const vIn = document.getElementById('bVendorSearch');
+            if (!vIn || vIn.dataset.ready) return;
+            vIn.dataset.ready = '1';
+            makePicker(vIn, document.getElementById('bVendorList'), {
+                selectOnFocus: true, addLabel: 'Add vendor', emptyText: 'No vendors yet',
+                options: () => dbState.vendors.slice().sort((a, b) => a.name.localeCompare(b.name)).map(v => ({ id: v.id, label: v.name, sub: v.phone || '' })),
+                onPick: o => { pickBillVendor(o.id); setTimeout(() => document.getElementById('bBillNo').focus(), 30); },
+                onAdd: name => {
+                    addVendorFromBill();
+                    setTimeout(() => { const n = document.getElementById('vName'); if (n) { n.value = name; document.getElementById('vContactPerson')?.focus(); } }, 90);
+                },
+                onBlur: () => {
+                    // typed an exact vendor name? pick it; otherwise show the chosen vendor again
+                    const q = vIn.value.trim().toLowerCase();
+                    const v = q && dbState.vendors.find(x => x.name.trim().toLowerCase() === q);
+                    if (v && v.id !== document.getElementById('bVendorId').value) pickBillVendor(v.id);
+                    else if (!q) { const sel = document.getElementById('bVendorId'); if (sel.value) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
+                    else syncVendorSearch();
+                }
+            });
+            document.getElementById('bVendorId').addEventListener('change', syncVendorSearch);
+
+            const bIn = document.getElementById('bBrandSearch');
+            const ticked = () => Array.from(document.querySelectorAll('input[name="bBrands"]:checked')).map(cb => cb.value);
+            makePicker(bIn, document.getElementById('bBrandList'), {
+                addLabel: 'Add brand', emptyText: 'All brands already added',
+                options: () => { const t = ticked(); return dbState.brands.filter(b => !t.includes(b)).sort((a, b) => a.localeCompare(b)).map(b => ({ label: b })); },
+                isExact: q => ticked().some(b => b.toLowerCase() === q),
+                onPick: o => { setBrandTicked(o.label, true); bIn.value = ''; setTimeout(() => bIn.focus(), 0); },
+                onAdd: name => { addBrandByName(name); bIn.value = ''; setTimeout(() => bIn.focus(), 0); }
+            });
+        }
+        function setBrandTicked(brand, on) {
+            const cb = Array.from(document.querySelectorAll('input[name="bBrands"]')).find(x => x.value === brand);
+            if (!cb) return;
+            cb.checked = on;
+            cb.dispatchEvent(new Event('change', { bubbles: true }));
+            renderBrandChips();
+        }
+        function renderBrandChips() {
+            const box = document.getElementById('bBrandChips'); if (!box) return;
+            const t = Array.from(document.querySelectorAll('input[name="bBrands"]:checked')).map(cb => cb.value);
+            box.innerHTML = t.length ? t.map(b => `<span class="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-[11px] font-semibold">${esc(b)}<button type="button" onclick="setBrandTicked(this.dataset.b, false)" data-b="${esc(b)}" class="w-4 h-4 rounded-full hover:bg-brand-100 dark:hover:bg-brand-900 leading-4 cursor-pointer" title="Remove">×</button></span>`).join('')
+                : '<span class="text-[11px] text-slate-400">No brand yet – type below to add</span>';
+        }
+        function addBrandByName(name) {
+            const trimmed = String(name || '').trim();
+            if (!trimmed) return;
+            const ticked = Array.from(document.querySelectorAll('input[name="bBrands"]:checked')).map(cb => cb.value);
+            const existing = dbState.brands.find(b => b.toLowerCase() === trimmed.toLowerCase());
+            if (existing) { if (!ticked.includes(existing)) ticked.push(existing); renderBillBrandCheckboxes(ticked); return; }
+            if (!commit(() => dbState.brands.push(trimmed))) return;
+            ticked.push(trimmed);
+            renderBillBrandCheckboxes(ticked);
+            populateAdvancedFilterDropdowns();
+            if (typeof saveBillDraft === 'function') try { saveBillDraft(); } catch (e) {}
+            showToast(`Brand "${trimmed}" added`);
+        }
+
         function renderBillBrandCheckboxes(selectedBrands = null) {
             const container = document.getElementById('bBrandContainer');
             if (!container) return;
@@ -2450,6 +2577,7 @@
                     </label>
                 `;
             }).join('');
+            renderBrandChips();
         }
 
         function addNewBrandPrompt() {
@@ -2746,7 +2874,7 @@
             const brands = Array.from(document.querySelectorAll('input[name="bBrands"]:checked')).map(cb => cb.value);
 
             const fail = (msg, fieldId) => { showToast(msg, 'error'); if (fieldId) document.getElementById(fieldId)?.focus(); };
-            if (!vendorId) return fail('Select a vendor', 'bVendorId');
+            if (!vendorId) return fail('Select a vendor', 'bVendorSearch');
             if (!billNo) return fail('Enter the bill number', 'bBillNo');
             if (!branch) return fail('Select the branch (LN-1 or LN-2)', 'bBranch');
             if (brands.length === 0) return fail('Tick at least one brand');
@@ -2802,9 +2930,10 @@
         function updateBillFieldLock() {
             const form = document.getElementById('billForm');
             const dup = findDuplicateBill(document.getElementById('bVendorId').value, document.getElementById('bBillNo').value, document.getElementById('billId').value);
-            const keep = el => ['bVendorId', 'bBillNo', 'bNewVendorBtn', 'billId'].includes(el.id) || /cancelModal/.test(el.getAttribute('onclick') || '');
+            const keep = el => ['bVendorId', 'bVendorSearch', 'bBillNo', 'bNewVendorBtn', 'billId'].includes(el.id) || /cancelModal/.test(el.getAttribute('onclick') || '');
             form.querySelectorAll('input, select, textarea, button').forEach(el => { if (!keep(el)) el.disabled = !!dup; });
             form.classList.toggle('dup-locked', !!dup);
+            syncVendorSearch();
             document.getElementById('bBillNoDupMsg').classList.toggle('hidden', !dup);
             return dup;
         }
