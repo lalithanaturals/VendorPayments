@@ -1647,7 +1647,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.2';
+        const APP_VERSION = 'v10.3';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2073,6 +2073,18 @@
         }
 
         function promptRoleSwitch(role) {
+            // A staff name picked in the Role menu: switch to Manager and ask that person's PIN
+            if (role && role.startsWith('staff:')) {
+                const id = role.slice(6);
+                try { localStorage.setItem('LN_PAYABLES_LAST_STAFF', id); } catch (e) {}
+                currentUserRole = 'user';
+                currentStaff = null;
+                applyRoleView();
+                applyLookupMode();
+                refreshAll();
+                requireStaffSignIn();
+                return;
+            }
             if (role === 'admin') {
                 pendingAdminAction = null;
                 openPinModal('Enter Admin PIN to switch to Admin mode.');
@@ -5442,7 +5454,19 @@
             if (currentTab !== 'bills') switchTab('bills'); else renderBillsTable();
         }
 
+        // Role menu: Manager, Admin, then every staff name (e.g. Vendors)
+        function renderRoleOptions() {
+            const sel = document.getElementById('userRoleSelect');
+            if (!sel) return;
+            const staff = staffList();
+            const html = `<option value="user">Manager</option><option value="admin">Admin</option>` +
+                (staff.length ? `<optgroup label="Staff">${staff.map(s => `<option value="staff:${esc(s.id)}">${esc(s.name)}${s.access === 'lookup' ? ' (bills lookup)' : ''}</option>`).join('')}</optgroup>` : '');
+            if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+            sel.value = isAdmin() ? 'admin' : (currentStaff ? 'staff:' + currentStaff.id : 'user');
+        }
+
         function renderStaffChip() {
+            renderRoleOptions();
             const chip = document.getElementById('staff-chip');
             if (!chip) return;
             const show = !isAdmin() && !!currentStaff;
@@ -5452,6 +5476,7 @@
 
         /* Staff management (Settings, Admin only) */
         function renderStaffSettings() {
+            renderRoleOptions();
             const box = document.getElementById('staff-list');
             if (!box) return;
             const list = staffList();
@@ -5486,7 +5511,7 @@
             const rec = { id: 's_' + Date.now(), name, salt, hash: await hashPin(p1, salt), access };
             if (!commit(() => staffList().push(rec))) return;
             e.target.reset();
-            renderStaffSettings();
+            renderStaffSettings(); renderRoleOptions();
             showToast(`${name} added – they sign in with their own PIN`);
         }
 
@@ -5938,6 +5963,7 @@
                 refreshAll();
                 if (currentTab === 'vendors') renderVendorList();
                 if (currentTab === 'settings') renderSettings();
+                renderRoleOptions();
             }
         }
 
