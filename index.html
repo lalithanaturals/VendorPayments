@@ -103,6 +103,12 @@
         .skin-card.on { box-shadow: 0 0 0 2px rgb(var(--brand-600)); }
         /* Manager view: hide everything about payments and settings */
         html.role-manager .admin-only, html.role-manager .admin-col { display: none !important; }
+        /* "Bills lookup only" staff (e.g. Vendors): just the Bills page – tabs, search and filters */
+        html.role-lookup .nav-btn:not(#nav-bills), html.role-lookup .mnav-btn:not([data-tab="bills"]), html.role-lookup #mnav-fab,
+        html.role-lookup #quick-action-btn, html.role-lookup #role-switch, html.role-lookup #bills-record-btn,
+        html.role-lookup table.bills-fit th:last-child, html.role-lookup table.bills-fit td:last-child,
+        html.role-lookup #bills-cards button:not([onclick^="viewAttachment"]), html.role-lookup #bills-swipe-tip { display: none !important; }
+        html.role-lookup #mnav-grid { grid-template-columns: 1fr !important; }
         html:not(.role-manager) .manager-only { display: none !important; }
         .staff-chip:not(.hidden) { display: inline-flex; }
         html.role-manager #mnav-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -341,7 +347,7 @@
                         <option value="admin">Admin</option>
                     </select>
                 </div>
-                <button onclick="openModal('quickActionModal')" title="Quick Action" class="inline-flex items-center justify-center space-x-1.5 h-10 w-10 md:h-auto md:w-auto md:px-3 md:py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                <button id="quick-action-btn" onclick="openModal('quickActionModal')" title="Quick Action" class="inline-flex items-center justify-center space-x-1.5 h-10 w-10 md:h-auto md:w-auto md:px-3 md:py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                     <i data-lucide="plus" class="w-4 h-4 md:w-3.5 md:h-3.5"></i>
                     <span class="hidden md:inline">Quick Action</span>
                 </button>
@@ -567,7 +573,7 @@
                             <h2 class="text-xl font-bold text-slate-900 dark:text-white">Bills & Invoices</h2>
                             <p class="text-xs text-slate-500 dark:text-slate-400">Record and track all vendor bills with brand tags and attachments.</p>
                         </div>
-                        <button onclick="openModal('billModal')" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                        <button id="bills-record-btn" onclick="openModal('billModal')" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                             <span>Record Bill</span>
                         </button>
@@ -644,7 +650,7 @@
 
                     <div class="px-1">
                         <p id="bills-count" class="text-[11px] font-semibold text-slate-400"></p>
-                        <p class="xl:hidden text-[10px] text-slate-400 mt-0.5">Tip: swipe a bill right to Pay, left to Delete, or hold it for more options.</p>
+                        <p id="bills-swipe-tip" class="xl:hidden text-[10px] text-slate-400 mt-0.5">Tip: swipe a bill right to Pay, left to Delete, or hold it for more options.</p>
                     </div>
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
                         <div id="bills-cards" class="xl:hidden divide-y divide-slate-100 dark:divide-slate-800"></div>
@@ -945,6 +951,10 @@
                                 <div id="staff-list" class="rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800"></div>
                                 <form onsubmit="addStaff(event)" class="space-y-2 mt-2" autocomplete="off">
                                     <input type="text" id="staff-name" placeholder="Name, e.g. Ravi" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                                    <select id="staff-access" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                                        <option value="full">Manager – full access</option>
+                                        <option value="lookup">Bills lookup only – sees bills only after picking a filter</option>
+                                    </select>
                                     <div class="grid grid-cols-2 gap-2">
                                         <input type="password" inputmode="numeric" maxlength="4" id="staff-pin1" autocomplete="off" placeholder="4-digit PIN" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                                         <input type="password" inputmode="numeric" maxlength="4" id="staff-pin2" autocomplete="off" placeholder="PIN again" class="w-full px-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
@@ -1637,7 +1647,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.1';
+        const APP_VERSION = 'v10.2';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1962,6 +1972,7 @@
         }
 
         function switchTab(tabId) {
+            if (isLookup() && tabId !== 'bills') tabId = 'bills';
             if (!isAdmin() && (tabId === 'payments' || tabId === 'settings')) { checkAdminAction(() => switchTab(tabId)); return; }
             currentTab = tabId;
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -2415,7 +2426,8 @@
             renderBillsTable();
         }
 
-        function clearAllFilters() {
+        function clearAllFilters(silent) {
+            if (isLookup() && currentBillTab !== 'all') { currentBillTab = 'all'; try { setBillTab('all'); } catch (e) {} }
             const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
             set('filter-duedate', 'all');
             set('filter-vendor-search', '');
@@ -2433,7 +2445,7 @@
             filterBrandDropdown();
             toggleCustomDateRange();
             renderBillsTable();
-            showToast('All filters cleared');
+            if (silent !== true) showToast('All filters cleared');
         }
 
         function toggleCustomDateRange() {
@@ -4045,6 +4057,8 @@
             else filtered.sort((a, b) => (b.billDate || '').localeCompare(a.billDate || ''));
             if (billSort.key) filtered.sort(billColumnComparator(billSort.key, billSort.dir));
             updateBillSortArrows();
+            const lookupEmpty = isLookup() && !billFilterActive();   // lookup users: nothing until a filter / search is used
+            if (lookupEmpty) filtered = [];
 
             const countEl = document.getElementById('bills-count');
             if (countEl) countEl.innerText = `${filtered.length} bill${filtered.length === 1 ? '' : 's'} · ` + (adminView
@@ -4052,8 +4066,9 @@
                 : `${formatCurrency(filtered.reduce((s, b) => s + Number(b.amount), 0))} billed`);
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="13" class="p-6 text-center text-slate-400">No bills found</td></tr>`;
-                if (cards) cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">No bills found</div>`;
+                const msg = lookupEmpty ? 'Pick a filter (vendor, brand, invoice no., branch…) or search to see bills' : 'No bills found';
+                tbody.innerHTML = `<tr><td colspan="13" class="p-6 text-center text-slate-400">${msg}</td></tr>`;
+                if (cards) cards.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs">${msg}</div>`;
                 return;
             }
 
@@ -4891,6 +4906,7 @@
 
         let sheetActions = [];
         function openActionSheet(kind, id) {
+            if (isLookup()) return;
             const data = actionItems(kind, id);
             if (!data) return;
             sheetActions = data.items.map(i => i[2]);
@@ -5389,16 +5405,18 @@
                 return;
             }
             staffFails = 0;
-            currentStaff = { id: s.id, name: s.name };
+            currentStaff = { id: s.id, name: s.name, access: s.access === 'lookup' ? 'lookup' : 'full' };
             try { localStorage.setItem('LN_PAYABLES_LAST_STAFF', s.id); } catch (err) {}
             closeModal('staffModal');
             lastActivity = Date.now();
             renderStaffChip();
+            applyLookupMode(true);
             showToast(`Hi ${s.name}`);
         }
 
         function staffSignOut() {
             currentStaff = null;
+            applyLookupMode();
             renderStaffChip();
             requireStaffSignIn();
         }
@@ -5407,6 +5425,21 @@
             closeModal('staffModal');
             pendingAdminAction = null;
             openPinModal('Owner: enter the Admin PIN.');
+        }
+
+        // Lookup-only staff see just the Bills page; bills show only once a filter or search is used
+        function isLookup() { return !isAdmin() && !!currentStaff && currentStaff.access === 'lookup'; }
+        function billFilterActive() {
+            const v = id => document.getElementById(id)?.value;
+            return !!(v('bill-search') || '').trim() || currentBillTab !== 'all' || currentBranch !== 'all' ||
+                ['filter-duedate', 'filter-vendor', 'filter-brand', 'filter-invoice', 'filter-addedby'].some(id => (v(id) || 'all') !== 'all');
+        }
+        function applyLookupMode(fresh) {
+            const on = isLookup();
+            document.documentElement.classList.toggle('role-lookup', on);
+            if (!on) { if (currentTab === 'bills') renderBillsTable(); return; }
+            if (fresh) { try { clearAllFilters(true); } catch (e) {} document.getElementById('filter-panel')?.classList.remove('hidden'); }
+            if (currentTab !== 'bills') switchTab('bills'); else renderBillsTable();
         }
 
         function renderStaffChip() {
@@ -5427,6 +5460,7 @@
                 return `<div class="flex items-center gap-2 pl-3 pr-1 py-1">
                     <i data-lucide="user-round" class="w-4 h-4 text-slate-400"></i>
                     <span class="flex-1 text-xs text-slate-800 dark:text-slate-200 truncate">${esc(s.name)} <span class="text-[10px] text-slate-400">${n ? `· ${n} bill${n === 1 ? '' : 's'} added` : ''}</span></span>
+                    <button type="button" onclick="toggleStaffAccess('${s.id}')" title="Change access" class="px-2 py-1 rounded-lg text-[10px] font-semibold ${s.access === 'lookup' ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${s.access === 'lookup' ? 'Bills lookup only' : 'Full access'}</button>
                     <button type="button" onclick="resetStaffPin('${s.id}')" class="px-2.5 py-2 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-brand-600">New PIN</button>
                     <button type="button" onclick="removeStaff('${s.id}')" class="p-2.5 rounded-lg text-slate-400 hover:text-rose-600" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                 </div>`;
@@ -5448,11 +5482,21 @@
             if (p1 !== p2) { showToast("PINs don't match", 'error'); return; }
             if (await pinMatches(p1)) { showToast("Staff PIN can't be the same as the Admin PIN", 'error'); return; }
             const salt = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
-            const rec = { id: 's_' + Date.now(), name, salt, hash: await hashPin(p1, salt) };
+            const access = document.getElementById('staff-access')?.value === 'lookup' ? 'lookup' : 'full';
+            const rec = { id: 's_' + Date.now(), name, salt, hash: await hashPin(p1, salt), access };
             if (!commit(() => staffList().push(rec))) return;
             e.target.reset();
             renderStaffSettings();
             showToast(`${name} added – they sign in with their own PIN`);
+        }
+
+        function toggleStaffAccess(id) {
+            const s = staffList().find(x => x.id === id);
+            if (!s) return;
+            const next = s.access === 'lookup' ? 'full' : 'lookup';
+            if (!commit(() => { s.access = next; })) return;
+            renderStaffSettings();
+            showToast(`${s.name}: ${next === 'lookup' ? 'Bills lookup only' : 'Full access'}`);
         }
 
         async function resetStaffPin(id) {
@@ -5500,6 +5544,8 @@
                 applyRoleView();
             }
             currentStaff = null;
+            document.documentElement.classList.remove('role-lookup');
+            if (currentTab === 'bills') renderBillsTable();
             renderStaffChip();
             if (wasAdmin || staffList().length) showToast(reason || 'Locked – back to Manager');
             requireStaffSignIn();
