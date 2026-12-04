@@ -1416,7 +1416,12 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Vendor *</label>
-                        <select id="cVmId" onchange="updateCreditBillsDropdown()" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
+                        <select id="cVmId" onchange="updateCreditBillsDropdown()" class="hidden" tabindex="-1" aria-hidden="true"></select>
+                        <div class="relative">
+                            <input type="text" id="cVmIdSearch" autocomplete="off" placeholder="Type vendor name…" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white pr-8" role="combobox" aria-expanded="false">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none"></i>
+                            <div id="cVmIdList" class="hidden absolute left-0 min-w-full w-72 max-w-[85vw] top-full mt-1 z-30 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl py-1 text-xs" role="listbox"></div>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Credit Note No *</label>
@@ -1468,7 +1473,12 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Vendor *</label>
-                        <select id="pVendorId" onchange="updateVendorBillsDropdown()" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
+                        <select id="pVendorId" onchange="updateVendorBillsDropdown()" class="hidden" tabindex="-1" aria-hidden="true"></select>
+                        <div class="relative">
+                            <input type="text" id="pVendorIdSearch" autocomplete="off" placeholder="Type vendor name…" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white pr-8" role="combobox" aria-expanded="false">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none"></i>
+                            <div id="pVendorIdList" class="hidden absolute left-0 min-w-full w-72 max-w-[85vw] top-full mt-1 z-30 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl py-1 text-xs" role="listbox"></div>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Payment Date *</label>
@@ -1628,7 +1638,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v9.9';
+        const APP_VERSION = 'v10.0';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2527,6 +2537,8 @@
                 }
             });
             document.getElementById('bVendorId').addEventListener('change', syncVendorSearch);
+            attachVendorSearch('pVendorId', { next: 'pAmount' });
+            attachVendorSearch('cVmId', { next: 'cNo' });
 
             const bIn = document.getElementById('bBrandSearch');
             const ticked = () => Array.from(document.querySelectorAll('input[name="bBrands"]:checked')).map(cb => cb.value);
@@ -2538,6 +2550,41 @@
                 onAdd: name => { addBrandByName(name); bIn.value = ''; setTimeout(() => bIn.focus(), 0); }
             });
         }
+
+        // Vendor search box for any form: the hidden <select> keeps the value, the text box shows the name.
+        // Setting select.value from code (Pay button, Edit, drafts) updates the box automatically.
+        function attachVendorSearch(selId, opts = {}) {
+            const sel = document.getElementById(selId), inp = document.getElementById(selId + 'Search'), list = document.getElementById(selId + 'List');
+            if (!sel || !inp || inp.dataset.ready) return;
+            inp.dataset.ready = '1';
+            const sync = () => { if (document.activeElement === inp) return; const v = dbState.vendors.find(x => x.id === sel.value); inp.value = v ? v.name : ''; };
+            const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+            Object.defineProperty(sel, 'value', { configurable: true, get() { return desc.get.call(this); }, set(v) { desc.set.call(this, v); sync(); } });
+            sel.addEventListener('change', sync);
+            sel.form?.addEventListener('reset', () => setTimeout(sync, 0));
+            vendorSearchSyncers.push(sync);
+            const pick = id => {
+                if (![...sel.options].some(o => o.value === id)) populateVendorDropdowns();
+                sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true }));
+                const v = dbState.vendors.find(x => x.id === id); inp.value = v ? v.name : '';
+            };
+            makePicker(inp, list, {
+                selectOnFocus: true, addLabel: 'Add vendor', emptyText: 'No vendor found',
+                options: () => dbState.vendors.slice().sort((a, b) => a.name.localeCompare(b.name)).map(v => ({ id: v.id, label: v.name, sub: v.phone || '' })),
+                isExact: q => !opts.onAdd && !!q,   // forms without "Add vendor" never show that row
+                onPick: o => { pick(o.id); if (opts.next) setTimeout(() => document.getElementById(opts.next)?.focus(), 30); },
+                onAdd: name => opts.onAdd && opts.onAdd(name),
+                onBlur: () => {
+                    const q = inp.value.trim().toLowerCase();
+                    const v = q && dbState.vendors.find(x => x.name.trim().toLowerCase() === q);
+                    if (v && v.id !== sel.value) pick(v.id);
+                    else if (!q) { if (sel.value) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); } }
+                    else sync();
+                }
+            });
+        }
+        const vendorSearchSyncers = [];
+
         function setBrandTicked(brand, on) {
             const cb = Array.from(document.querySelectorAll('input[name="bBrands"]')).find(x => x.value === brand);
             if (!cb) return;
@@ -2569,7 +2616,7 @@
             const container = document.getElementById('bBrandContainer');
             if (!container) return;
             container.innerHTML = dbState.brands.map((b, idx) => {
-                const isChecked = selectedBrands ? selectedBrands.includes(b) : (idx === 0);
+                const isChecked = selectedBrands ? selectedBrands.includes(b) : false;
                 return `
                     <label class="flex items-center space-x-2 text-xs cursor-pointer py-1">
                         <input type="checkbox" name="bBrands" value="${esc(b)}" ${isChecked ? 'checked' : ''} class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
@@ -3002,7 +3049,7 @@
             const amount = money(parseFloat(document.getElementById('pAmount').value) || 0);
             const notes = document.getElementById('pNotes').value.trim();
 
-            if (!vendorId) { showToast('Select a vendor', 'error'); return; }
+            if (!vendorId) { showToast('Select a vendor', 'error'); document.getElementById(document.getElementById('paymentModal').classList.contains('hidden') ? 'cVmIdSearch' : 'pVendorIdSearch')?.focus(); return; }
             if (!(amount > 0)) { showToast('Amount must be more than ₹0', 'error'); document.getElementById('pAmount').focus(); return; }
 
             let newIds = [];
@@ -3055,7 +3102,7 @@
             const linkedBill = dbState.bills.find(b => b.id === billId);
             const branch = linkedBill && linkedBill.branch ? linkedBill.branch : document.getElementById('cBranch').value;
 
-            if (!vendorId) { showToast('Select a vendor', 'error'); return; }
+            if (!vendorId) { showToast('Select a vendor', 'error'); document.getElementById(document.getElementById('paymentModal').classList.contains('hidden') ? 'cVmIdSearch' : 'pVendorIdSearch')?.focus(); return; }
             if (!branch && dbState.branches.length) { showToast('Select the branch', 'error'); document.getElementById('cBranch').focus(); return; }
             if (!creditNo) { showToast('Enter the credit note number', 'error'); return; }
             if (!(amount > 0)) { showToast('Amount must be more than ₹0', 'error'); document.getElementById('cAmount').focus(); return; }
