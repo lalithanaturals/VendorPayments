@@ -1307,7 +1307,6 @@
                             <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-3 top-2.5 pointer-events-none"></i>
                             <div id="bVendorList" class="hidden absolute left-0 min-w-full w-72 max-w-[85vw] top-full mt-1 z-30 max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl py-1 text-xs" role="listbox"></div>
                         </div>
-                        <button type="button" id="bNewVendorBtn" onclick="addVendorFromBill()" class="mt-1.5 text-[11px] text-brand-600 dark:text-brand-400 font-semibold hover:underline inline-flex items-center gap-1 py-1 cursor-pointer"><i data-lucide="user-plus" class="w-3.5 h-3.5"></i>New Vendor</button>
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bill / Invoice No *</label>
@@ -1638,7 +1637,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.0';
+        const APP_VERSION = 'v10.1';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2977,7 +2976,7 @@
         function updateBillFieldLock() {
             const form = document.getElementById('billForm');
             const dup = findDuplicateBill(document.getElementById('bVendorId').value, document.getElementById('bBillNo').value, document.getElementById('billId').value);
-            const keep = el => ['bVendorId', 'bVendorSearch', 'bBillNo', 'bNewVendorBtn', 'billId'].includes(el.id) || /cancelModal/.test(el.getAttribute('onclick') || '');
+            const keep = el => ['bVendorId', 'bVendorSearch', 'bBillNo', 'billId'].includes(el.id) || /cancelModal/.test(el.getAttribute('onclick') || '');
             form.querySelectorAll('input, select, textarea, button').forEach(el => { if (!keep(el)) el.disabled = !!dup; });
             form.classList.toggle('dup-locked', !!dup);
             syncVendorSearch();
