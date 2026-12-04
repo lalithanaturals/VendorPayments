@@ -1571,6 +1571,7 @@
             <select id="staffSelect" class="w-full px-3 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
             <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="staffPin" autocomplete="off" placeholder="****" class="w-full text-center tracking-widest text-base font-bold px-3 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
             <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Sign in</button>
+            <button type="button" id="staffBackBtn" onclick="backToManagerFromSignIn()" class="hidden w-full py-2 text-[11px] font-semibold text-slate-500 hover:text-brand-600">← Back to Manager</button>
             <button type="button" onclick="ownerUnlockFromSignIn()" class="w-full py-2 text-[11px] font-semibold text-slate-500 hover:text-brand-600">I'm the owner – unlock Admin</button>
         </form>
     </div>
@@ -1647,7 +1648,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.2';
+        const APP_VERSION = 'v10.3';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2073,11 +2074,25 @@
         }
 
         function promptRoleSwitch(role) {
+            // A staff name picked in the Role menu: switch to Manager and ask that person's PIN
+            if (role && role.startsWith('staff:')) {
+                const id = role.slice(6);
+                signInOnly = id;
+                currentUserRole = 'user';
+                currentStaff = null;
+                applyRoleView();
+                applyLookupMode();
+                refreshAll();
+                requireStaffSignIn();
+                return;
+            }
             if (role === 'admin') {
                 pendingAdminAction = null;
                 openPinModal('Enter Admin PIN to switch to Admin mode.');
             } else {
                 currentUserRole = 'user';
+                signInOnly = null;
+                if (isLookup()) { currentStaff = null; applyLookupMode(); }
                 document.getElementById('userRoleSelect').value = 'user';
                 applyRoleView();
                 showToast('Switched to Manager role');
@@ -5199,7 +5214,7 @@
             document.documentElement.classList.toggle('role-manager', !admin);
             renderStaffChip();
             // Manager phone: no role switcher (hold the LN logo for Admin). It reappears while Admin is unlocked.
-            document.getElementById('role-switch').classList.toggle('hidden', appSettings.deviceRole === 'manager' && !admin);
+            document.getElementById('role-switch').classList.toggle('hidden', appSettings.deviceRole === 'manager' && !admin && lookupUsers().length === 0);
             const dl = document.getElementById('device-label');
             if (dl) dl.innerText = (appSettings.deviceName ? appSettings.deviceName + ' · ' : '') + ({ admin: 'Admin phone', manager: 'Manager phone', shared: 'Shared phone' }[appSettings.deviceRole] || '');
             if (!admin) {
@@ -5356,6 +5371,10 @@
         let lastActivity = Date.now(), hiddenAt = 0;
 
         function staffList() { return Array.isArray(dbState.staff) ? dbState.staff : (dbState.staff = []); }
+        // Managers (full access) sign in under "Manager"; lookup-only users (e.g. Vendors) are their own role
+        function managerStaff() { return staffList().filter(s => s.access !== 'lookup'); }
+        function lookupUsers() { return staffList().filter(s => s.access === 'lookup'); }
+        let signInOnly = null;   // id of the lookup user being signed in from the Role menu
 
         // Who is doing this right now
         function who() {
@@ -5375,15 +5394,19 @@
         }
 
         /* Sign-in sheet for managers (only when staff names exist) */
-        function needsStaffSignIn() { return !isAdmin() && staffList().length > 0 && !currentStaff; }
+        function needsStaffSignIn() { return !isAdmin() && !currentStaff && (!!signInOnly || managerStaff().length > 0); }
 
         function requireStaffSignIn() {
             renderStaffChip();
             if (!needsStaffSignIn()) { closeModal('staffModal'); return; }
             const sel = document.getElementById('staffSelect');
             const last = (() => { try { return localStorage.getItem('LN_PAYABLES_LAST_STAFF') || ''; } catch (e) { return ''; } })();
-            sel.innerHTML = `<option value="">Select your name...</option>` + staffList().map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-            if (staffList().some(s => s.id === last)) sel.value = last;
+            const people = signInOnly ? staffList().filter(s => s.id === signInOnly) : managerStaff();
+            sel.innerHTML = (signInOnly ? '' : `<option value="">Select your name...</option>`) + people.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+            if (people.some(s => s.id === last)) sel.value = last;
+            if (signInOnly) sel.value = signInOnly;
+            sel.disabled = !!signInOnly;
+            document.getElementById('staffBackBtn')?.classList.toggle('hidden', !signInOnly);
             document.getElementById('staffPin').value = '';
             document.getElementById('staffModal').classList.remove('hidden');
             refreshIcons();
@@ -5406,7 +5429,8 @@
             }
             staffFails = 0;
             currentStaff = { id: s.id, name: s.name, access: s.access === 'lookup' ? 'lookup' : 'full' };
-            try { localStorage.setItem('LN_PAYABLES_LAST_STAFF', s.id); } catch (err) {}
+            signInOnly = null;
+            if (currentStaff.access !== 'lookup') try { localStorage.setItem('LN_PAYABLES_LAST_STAFF', s.id); } catch (err) {}
             closeModal('staffModal');
             lastActivity = Date.now();
             renderStaffChip();
@@ -5416,8 +5440,16 @@
 
         function staffSignOut() {
             currentStaff = null;
+            signInOnly = null;
             applyLookupMode();
             renderStaffChip();
+            requireStaffSignIn();
+        }
+
+        function backToManagerFromSignIn() {
+            signInOnly = null;
+            document.getElementById('staffModal').classList.add('hidden');
+            renderRoleOptions();
             requireStaffSignIn();
         }
 
@@ -5442,7 +5474,18 @@
             if (currentTab !== 'bills') switchTab('bills'); else renderBillsTable();
         }
 
+        // Role menu: Manager, Admin, then every staff name (e.g. Vendors)
+        function renderRoleOptions() {
+            const sel = document.getElementById('userRoleSelect');
+            if (!sel) return;
+            const html = `<option value="user">Manager</option><option value="admin">Admin</option>` +
+                lookupUsers().map(s => `<option value="staff:${esc(s.id)}">${esc(s.name)}</option>`).join('');
+            if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+            sel.value = isAdmin() ? 'admin' : (isLookup() ? 'staff:' + currentStaff.id : 'user');
+        }
+
         function renderStaffChip() {
+            renderRoleOptions();
             const chip = document.getElementById('staff-chip');
             if (!chip) return;
             const show = !isAdmin() && !!currentStaff;
@@ -5452,6 +5495,7 @@
 
         /* Staff management (Settings, Admin only) */
         function renderStaffSettings() {
+            renderRoleOptions();
             const box = document.getElementById('staff-list');
             if (!box) return;
             const list = staffList();
@@ -5459,7 +5503,7 @@
                 const n = dbState.bills.filter(b => b.addedBy && b.addedBy.by === s.name).length;
                 return `<div class="flex items-center gap-2 pl-3 pr-1 py-1">
                     <i data-lucide="user-round" class="w-4 h-4 text-slate-400"></i>
-                    <span class="flex-1 text-xs text-slate-800 dark:text-slate-200 truncate">${esc(s.name)} <span class="text-[10px] text-slate-400">${n ? `· ${n} bill${n === 1 ? '' : 's'} added` : ''}</span></span>
+                    <span class="flex-1 text-xs text-slate-800 dark:text-slate-200 truncate">${esc(s.name)} <span class="text-[10px] text-slate-400">${s.access === 'lookup' ? '· own role in the Role menu' : '· signs in under Manager'}</span> <span class="text-[10px] text-slate-400">${n ? `· ${n} bill${n === 1 ? '' : 's'} added` : ''}</span></span>
                     <button type="button" onclick="toggleStaffAccess('${s.id}')" title="Change access" class="px-2 py-1 rounded-lg text-[10px] font-semibold ${s.access === 'lookup' ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}">${s.access === 'lookup' ? 'Bills lookup only' : 'Full access'}</button>
                     <button type="button" onclick="resetStaffPin('${s.id}')" class="px-2.5 py-2 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-brand-600">New PIN</button>
                     <button type="button" onclick="removeStaff('${s.id}')" class="p-2.5 rounded-lg text-slate-400 hover:text-rose-600" title="Remove"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -5486,7 +5530,7 @@
             const rec = { id: 's_' + Date.now(), name, salt, hash: await hashPin(p1, salt), access };
             if (!commit(() => staffList().push(rec))) return;
             e.target.reset();
-            renderStaffSettings();
+            renderStaffSettings(); renderRoleOptions();
             showToast(`${name} added – they sign in with their own PIN`);
         }
 
@@ -5938,6 +5982,7 @@
                 refreshAll();
                 if (currentTab === 'vendors') renderVendorList();
                 if (currentTab === 'settings') renderSettings();
+                renderRoleOptions();
             }
         }
 
