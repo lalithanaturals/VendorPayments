@@ -130,6 +130,27 @@
         @media (min-width: 640px) { .modal-overlay:not(.hidden) .sheet { animation: popIn .22s ease-out; } }
         .mnav-btn.text-brand-600 svg { animation: navPop .35s ease-out; }
         @media (min-width: 1280px) { #vendor-ledger-view table.fit th, #vendor-ledger-view table.fit td { padding: 8px 5px; } #vendor-ledger-view table.fit th:first-child, #vendor-ledger-view table.fit td:first-child { padding-left: 12px; } }
+        /* Selected vendor in Vendors & Ledgers: clearly highlighted in every theme */
+        .vendor-card { border-left: 4px solid transparent; }
+        html #vendor-list-container > div.vendor-card-selected, html:not(.dark) #vendor-list-container > div.vendor-card-selected, html.skin-glass:not(.dark) #vendor-list-container > div.vendor-card-selected { background-color: rgb(var(--brand-500) / .16) !important; background-image: linear-gradient(90deg, rgb(var(--brand-500) / .14), rgb(var(--brand-500) / .04)); border-left: 4px solid rgb(var(--brand-600)) !important; }
+        html.dark #vendor-list-container > div.vendor-card-selected, html.dark.skin-glass #vendor-list-container > div.vendor-card-selected { background-color: rgb(var(--brand-500) / .22) !important; }
+        .vendor-card-selected { background: rgb(var(--brand-500) / .13) !important; border-left-color: rgb(var(--brand-600)) !important; box-shadow: inset 0 0 0 1.5px rgb(var(--brand-500) / .45), 0 6px 18px -8px rgb(var(--brand-600) / .45); border-radius: 14px; }
+        .dark .vendor-card-selected { background: rgb(var(--brand-500) / .2) !important; }
+        .vendor-card-selected h4 { color: rgb(var(--brand-700)) !important; }
+        .dark .vendor-card-selected h4 { color: rgb(var(--brand-300)) !important; }
+        @keyframes vendorPop { 0% { transform: scale(.97); } 55% { transform: scale(1.015); } 100% { transform: none; } }
+        @keyframes tickIn { from { transform: scale(0) rotate(-90deg); } to { transform: none; } }
+        .vendor-pop { animation: vendorPop .38s cubic-bezier(.2,.8,.2,1); }
+        .vendor-pop .vendor-sel-tick { animation: tickIn .35s cubic-bezier(.2,.8,.2,1.3); }
+        /* Filters: the control you change pulses, the list re-animates in */
+        @keyframes filterPulse { 0% { box-shadow: 0 0 0 0 rgb(var(--brand-500) / .55); } 100% { box-shadow: 0 0 0 9px rgb(var(--brand-500) / 0); } }
+        .filter-pulse { animation: filterPulse .6s ease-out; }
+        .stagger-soft > * { animation: fadeIn .2s ease-out both; }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        .filter-panel:not(.hidden) { animation: panelIn .25s ease-out; }
+        @keyframes countPop { 0% { opacity: .3; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
+        .count-pop { animation: countPop .3s ease-out; }
+        @media (prefers-reduced-motion: reduce) { .filter-pulse, .stagger-soft > *, .filter-panel, .vendor-pop, .vendor-pop .vendor-sel-tick, .count-pop { animation: none !important; } }
         /* Ledger: paid bills green, unpaid bills red */
         .ledger-paid { background-color: rgba(16, 185, 129, .09) !important; box-shadow: inset 3px 0 0 #10b981; }
         .ledger-unpaid { background-color: rgba(244, 63, 94, .07) !important; box-shadow: inset 3px 0 0 #f43f5e; }
@@ -606,7 +627,7 @@
                         </div>
 
                         <!-- Filter Panel (Collapsible) -->
-                        <div id="filter-panel" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                        <div id="filter-panel" class="hidden filter-panel grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
                             <div>
                                 <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Branch</label>
                                 <select id="bill-branch-filter" onchange="setBranch(this.value)" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"></select>
@@ -698,19 +719,74 @@
                         </button>
                     </div>
 
-                    <!-- Credit Note Search / Filter Bar -->
-                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <div class="flex items-center space-x-3 w-full sm:w-auto flex-wrap gap-y-2">
-                            <div class="relative w-full sm:w-64">
+                    <!-- Credit Note tabs -->
+                    <div class="flex items-center gap-6 border-b border-slate-200 dark:border-slate-800">
+                        <button onclick="setCreditTab('all')" id="credit-tab-all" class="pb-3 text-xs font-bold text-brand-600 dark:text-brand-400 border-b-2 border-brand-600 transition cursor-pointer">All</button>
+                        <button onclick="setCreditTab('bill')" id="credit-tab-bill" class="pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white border-b-2 border-transparent transition cursor-pointer">Against a bill</button>
+                        <button onclick="setCreditTab('general')" id="credit-tab-general" class="pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white border-b-2 border-transparent transition cursor-pointer">General adjustment</button>
+                    </div>
+
+                    <!-- Credit Note Search + Filter bar (same layout as Bills) -->
+                    <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 min-w-0">
                                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                                <input type="text" id="credit-search-vendor" oninput="renderCreditsTable()" placeholder="Search vendor name..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                                <input type="search" id="credit-search" oninput="renderCreditsTable()" placeholder="Search vendor, credit note no, invoice, brand, reason, amount..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                             </div>
-                            <div class="relative w-full sm:w-64">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                                <input type="text" id="credit-search-brand" oninput="renderCreditsTable()" placeholder="Search brand name..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                            <button onclick="toggleCreditFilterPanel()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:text-brand-600 text-xs font-semibold transition cursor-pointer">
+                                <i data-lucide="filter" class="w-4 h-4"></i><span>Filter</span><span id="credit-filter-count" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold leading-[18px] text-center"></span>
+                            </button>
+                            <button onclick="clearCreditFilters()" class="shrink-0 text-xs font-semibold text-rose-500 hover:underline cursor-pointer py-2 px-1">Clear</button>
+                        </div>
+                        <div id="credit-filter-panel" class="hidden filter-panel grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Branch</label>
+                                <select id="cf-branch" onchange="renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">All branches</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Date</label>
+                                <select id="cf-date" onchange="toggleCreditDateRange(); renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
+                                    <option value="all">All dates</option>
+                                    <option value="today">Today</option>
+                                    <option value="yesterday">Yesterday</option>
+                                    <option value="week">Last 7 days</option>
+                                    <option value="month">This month</option>
+                                    <option value="lastmonth">Last month</option>
+                                    <option value="custom">Custom date range</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Vendor</label>
+                                <select id="cf-vendor" onchange="refreshCreditScopedFilters(); renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">All Vendors</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Brand</label>
+                                <select id="cf-brand" onchange="renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">All Brands</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Invoice No.</label>
+                                <select id="cf-invoice" onchange="renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">All Invoices</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Reason</label>
+                                <select id="cf-reason" onchange="renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">All reasons</option></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Added by</label>
+                                <select id="cf-addedby" onchange="renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">Anyone</option></select>
+                            </div>
+                            <div id="cf-date-box" class="hidden col-span-2 sm:col-span-4 lg:col-span-7 items-center gap-2 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg text-[11px]">
+                                <span class="text-slate-400">From:</span>
+                                <input type="date" id="cf-from" onchange="renderCreditsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
+                                <span class="text-slate-400">To:</span>
+                                <input type="date" id="cf-to" onchange="renderCreditsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
                             </div>
                         </div>
-                        <button onclick="document.getElementById('credit-search-vendor').value=''; document.getElementById('credit-search-brand').value=''; renderCreditsTable();" class="text-xs font-semibold text-rose-500 hover:underline cursor-pointer">Clear Filters</button>
+                    </div>
+
+                    <div class="px-1">
+                        <p id="credits-count" class="text-[11px] font-semibold text-slate-400"></p>
+                        <div id="credits-totals" class="hidden mt-2 grid gap-2" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));"></div>
                     </div>
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -1654,7 +1730,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.5';
+        const APP_VERSION = 'v10.6';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1780,6 +1856,7 @@
             document.getElementById('billForm').addEventListener('change', saveBillDraft);
             setupBillPickers();
             setupTableSorting();
+            setupFilterAnimations();
             // Warn as soon as an invoice number that already exists for the vendor is entered.
             // Small delay so tapping Cancel/× on the bill form doesn't pop the warning.
             const billNoInput = document.getElementById('bBillNo');
@@ -3470,9 +3547,9 @@
                 const isSelected = v.id === selectedVendorIdForLedger;
                 const vendorBrands = [...new Set(dbState.bills.filter(b => b.vendorId === v.id).flatMap(b => b.brands || []))];
                 return `
-                    <div onclick="selectVendorForLedger('${v.id}')" class="p-3.5 cursor-pointer transition ${isSelected ? 'bg-brand-50/60 dark:bg-brand-950/40 border-l-4 border-brand-600' : 'border-l-4 border-transparent hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+                    <div onclick="selectVendorForLedger('${v.id}')" data-vid="${esc(v.id)}" class="vendor-card p-3.5 cursor-pointer transition ${isSelected ? 'vendor-card-selected' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
                         <div class="flex items-center justify-between gap-2">
-                            <h4 class="font-bold text-xs text-slate-900 dark:text-white truncate">${esc(v.name)}</h4>
+                            <h4 class="font-bold text-xs text-slate-900 dark:text-white truncate flex items-center gap-1.5">${isSelected ? '<span class="vendor-sel-tick shrink-0 w-4 h-4 rounded-full bg-brand-600 text-white inline-flex items-center justify-center"><i data-lucide="check" class="w-3 h-3"></i></span>' : ''}${esc(v.name)}</h4>
                             ${isAdmin() ? `<span class="font-bold text-xs shrink-0 ${out > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCurrency(out)}</span>` : ''}
                         </div>
                         <div class="flex items-center justify-between gap-2 mt-1">
@@ -3495,8 +3572,13 @@
 
         function selectVendorForLedger(id) {
             if (id !== selectedVendorIdForLedger) { ledgerBrand = 'all'; ledgerBranch = 'all'; ledgerStatus = 'all'; }
+            const changed = id !== selectedVendorIdForLedger;
             selectedVendorIdForLedger = id;
             renderVendorList();
+            if (changed && animLevel() !== 'off') {
+                const card = document.querySelector(`#vendor-list-container [data-vid="${CSS.escape(id)}"]`);
+                if (card) { card.classList.remove('vendor-pop'); void card.offsetWidth; card.classList.add('vendor-pop'); }
+            }
             // Bring the ledger into view if it is above (or below) the screen
             const lv = document.getElementById('vendor-ledger-view');
             if (lv) { const r = lv.getBoundingClientRect(); if (r.top < 60 || r.top > window.innerHeight * 0.6) lv.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -4277,24 +4359,143 @@
             refreshIcons();
         }
 
+        /* ---------- Credit note filters (same options as Bills) ---------- */
+        let currentCreditTab = 'all';
+        function setCreditTab(tab) {
+            currentCreditTab = tab;
+            ['all', 'bill', 'general'].forEach(t => {
+                const btn = document.getElementById(`credit-tab-${t}`);
+                if (!btn) return;
+                btn.className = t === tab
+                    ? "pb-3 text-xs font-bold text-brand-600 dark:text-brand-400 border-b-2 border-brand-600 transition cursor-pointer"
+                    : "pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white border-b-2 border-transparent transition cursor-pointer";
+            });
+            renderCreditsTable();
+        }
+        function toggleCreditFilterPanel() { document.getElementById('credit-filter-panel')?.classList.toggle('hidden'); }
+        function toggleCreditDateRange() {
+            const box = document.getElementById('cf-date-box');
+            const on = document.getElementById('cf-date')?.value === 'custom';
+            if (box) { box.classList.toggle('hidden', !on); box.classList.toggle('flex', on); }
+        }
+        function creditBill(c) { return c.billId ? dbState.bills.find(b => b.id === c.billId) : null; }
+        function creditBranch(c) { const b = creditBill(c); return (b && b.branch) || c.branch || ''; }
+        function creditBrands(c) { const b = creditBill(c); return (b && b.brands) || []; }
+        function fillSelect(id, first, items, label = x => x) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const cur = el.value;
+            el.innerHTML = `<option value="all">${esc(first)}</option>` + items.map(x => `<option value="${esc(x)}">${esc(label(x))}</option>`).join('');
+            el.value = items.includes(cur) ? cur : 'all';
+        }
+        function refreshCreditScopedFilters() {
+            const vId = document.getElementById('cf-vendor')?.value || 'all';
+            const list = dbState.credits.filter(c => vId === 'all' || c.vendorId === vId);
+            const sortTxt = a => [...new Set(a.filter(Boolean).map(String))].sort((x, y) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' }));
+            fillSelect('cf-brand', 'All Brands', sortTxt(list.flatMap(creditBrands)));
+            fillSelect('cf-invoice', 'All Invoices', [...sortTxt(list.map(c => creditBill(c)?.billNo)), ...(list.some(c => !creditBill(c)) ? ['__general__'] : [])], x => x === '__general__' ? 'General adjustment' : '#' + x);
+            fillSelect('cf-reason', 'All reasons', sortTxt(list.map(c => (c.reason || '').trim())));
+        }
+        function populateCreditFilters() {
+            const vendorIds = new Set(dbState.credits.map(c => c.vendorId));
+            const vendors = dbState.vendors.filter(v => vendorIds.has(v.id)).sort((a, b) => a.name.localeCompare(b.name));
+            fillSelect('cf-vendor', 'All Vendors', vendors.map(v => v.id), id => vendors.find(v => v.id === id)?.name || id);
+            const used = new Set(dbState.credits.map(creditBranch));
+            fillSelect('cf-branch', 'All branches', [...dbState.branches, ...[...used].filter(b => b && !dbState.branches.includes(b)), ...(used.has('') ? ['__none__'] : [])], b => b === '__none__' ? 'No branch' : b);
+            const names = [...new Set(dbState.credits.map(c => c.addedBy && c.addedBy.by).filter(Boolean))].sort();
+            fillSelect('cf-addedby', 'Anyone', [...names, '__none__'], n => n === '__none__' ? 'Not recorded (older notes)' : n);
+            refreshCreditScopedFilters();
+        }
+        function creditFilterValues() {
+            const v = id => document.getElementById(id)?.value || 'all';
+            return { branch: v('cf-branch'), date: v('cf-date'), vendor: v('cf-vendor'), brand: v('cf-brand'), invoice: v('cf-invoice'), reason: v('cf-reason'), addedBy: v('cf-addedby') };
+        }
+        function updateCreditFilterCount() {
+            const el = document.getElementById('credit-filter-count');
+            if (!el) return;
+            const n = Object.values(creditFilterValues()).filter(x => x !== 'all').length;
+            el.textContent = n; el.classList.toggle('hidden', !n);
+        }
+        function clearCreditFilters() {
+            ['cf-branch', 'cf-date', 'cf-vendor', 'cf-brand', 'cf-invoice', 'cf-reason', 'cf-addedby'].forEach(id => { const el = document.getElementById(id); if (el) el.value = 'all'; });
+            ['credit-search', 'cf-from', 'cf-to'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            toggleCreditDateRange();
+            setCreditTab('all');
+            showToast('Credit note filters cleared');
+        }
+        function localISO(x) { return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
+        function creditDateMatch(d, mode) {
+            if (mode === 'all') return true;
+            if (!d) return false;
+            const t = todayStr();
+            const shift = n => { const x = new Date(t + 'T00:00:00'); x.setDate(x.getDate() + n); return localISO(x); };
+            if (mode === 'today') return d === t;
+            if (mode === 'yesterday') return d === shift(-1);
+            if (mode === 'week') return d <= t && d >= shift(-6);
+            if (mode === 'month') return d.slice(0, 7) === t.slice(0, 7);
+            if (mode === 'lastmonth') { const x = new Date(t.slice(0, 7) + '-01T00:00:00'); x.setMonth(x.getMonth() - 1); return d.slice(0, 7) === localISO(x).slice(0, 7); }
+            if (mode === 'custom') {
+                const f = document.getElementById('cf-from')?.value, to = document.getElementById('cf-to')?.value;
+                return (!f || d >= f) && (!to || d <= to);
+            }
+            return true;
+        }
+        // Count + one card per branch + grand total for the credit notes listed (follows every filter)
+        function renderCreditTotals(list) {
+            const box = document.getElementById('credits-totals');
+            const countEl = document.getElementById('credits-count');
+            const total = money(list.reduce((s, c) => s + (Number(c.amount) || 0), 0));
+            if (countEl) countEl.textContent = `${list.length} credit note${list.length === 1 ? '' : 's'} · ${formatCurrency(total)}`;
+            if (!box) return;
+            if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const groups = new Map();
+            list.forEach(c => { const k = creditBranch(c); const g = groups.get(k) || { n: 0, amt: 0 }; g.n++; g.amt += Number(c.amount) || 0; groups.set(k, g); });
+            const order = [...dbState.branches.filter(b => groups.has(b)), ...[...groups.keys()].filter(k => !dbState.branches.includes(k))];
+            const card = (label, g, grand) => `
+                <div class="rounded-xl px-3 py-2.5 border ${grand ? 'bg-brand-600 border-brand-600 text-white' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold truncate ${grand ? 'text-white' : 'text-slate-700 dark:text-slate-200'}" title="${esc(label)}">${esc(label)}</span>
+                        <span class="text-[10px] font-semibold ${grand ? 'text-white/80' : 'text-slate-400'}">${g.n} note${g.n === 1 ? '' : 's'}</span>
+                    </div>
+                    <div class="mt-1 flex items-baseline justify-between gap-2">
+                        <span class="text-[10px] ${grand ? 'text-white/80' : 'text-slate-400'}">Credit</span>
+                        <span class="text-sm font-bold ${grand ? 'text-white' : 'text-purple-600'}">${formatCurrency(money(g.amt))}</span>
+                    </div>
+                </div>`;
+            box.innerHTML = order.map(k => card(k || 'No branch', groups.get(k))).join('') + card('Grand total', { n: list.length, amt: total }, true);
+            box.classList.remove('hidden');
+        }
+
         function renderCreditsTable() {
             const adminView = currentUserRole === 'admin';
             const tbody = document.getElementById('credits-table-tbody');
             const cards = document.getElementById('credits-cards');
-            const vQuery = (document.getElementById('credit-search-vendor')?.value || '').toLowerCase().trim();
-            const bQuery = (document.getElementById('credit-search-brand')?.value || '').toLowerCase().trim();
+            if (!tbody) return;
+            populateCreditFilters();
+            updateCreditFilterCount();
+            const f = creditFilterValues();
+            const q = (document.getElementById('credit-search')?.value || '').toLowerCase().trim();
 
             const filtered = dbState.credits.filter(c => {
-                const vendor = dbState.vendors.find(v => v.id === c.vendorId);
-                const vName = vendor ? vendor.name.toLowerCase() : '';
-                if (vQuery && !vName.includes(vQuery)) return false;
-                if (bQuery) {
-                    const bill = dbState.bills.find(b => b.id === c.billId);
-                    const brandStr = bill && bill.brands ? bill.brands.join(', ').toLowerCase() : '';
-                    if (!brandStr.includes(bQuery)) return false;
+                const bill = creditBill(c);
+                if (currentCreditTab === 'bill' && !bill) return false;
+                if (currentCreditTab === 'general' && bill) return false;
+                if (f.vendor !== 'all' && c.vendorId !== f.vendor) return false;
+                if (f.branch !== 'all' && creditBranch(c) !== (f.branch === '__none__' ? '' : f.branch)) return false;
+                if (f.brand !== 'all' && !creditBrands(c).includes(f.brand)) return false;
+                if (f.invoice !== 'all' && (f.invoice === '__general__' ? !!bill : (!bill || String(bill.billNo) !== f.invoice))) return false;
+                if (f.reason !== 'all' && (c.reason || '').trim() !== f.reason) return false;
+                if (f.addedBy === '__none__' && c.addedBy) return false;
+                if (f.addedBy !== 'all' && f.addedBy !== '__none__' && (!c.addedBy || c.addedBy.by !== f.addedBy)) return false;
+                if (!creditDateMatch(c.date, f.date)) return false;
+                if (q) {
+                    const vendor = dbState.vendors.find(v => v.id === c.vendorId);
+                    const hay = [vendor?.name, vendor?.phone, c.creditNo, c.reason, bill?.billNo, creditBrands(c).join(' '), creditBranch(c), String(c.amount), friendlyDate(c.date), formatDateDDMMYYYY(c.date)].join(' ').toLowerCase();
+                    if (!q.split(/\s+/).every(w => hay.includes(w.replace(/[₹,#]/g, '')))) return false;
                 }
                 return true;
             }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            renderCreditTotals(filtered);
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No credit notes found</td></tr>`;
@@ -5352,6 +5553,59 @@
                     setTimeout(() => el.classList.remove('stagger'), 900);
                 });
             }
+        }
+
+        // Filters, tabs, sort headers and vendor picks: re-animate the list they change (every section)
+        let filterAnim = { until: 0, soft: false };
+        function armFilterAnim(e) {
+            const t = e.target;
+            if (!t || !t.closest || t.closest('.modal-overlay, #splash')) return;
+            if (!t.closest('section.tab-content')) return;
+            const typing = e.type === 'input' && t.matches('input[type="search"], input[type="text"]');
+            if (e.type === 'click' && !t.closest('button, th, [onclick]')) return;
+            if (e.type === 'input' && !typing) return;
+            filterAnim = { until: Date.now() + 700, soft: typing };
+            if (animLevel() === 'off' || typing) return;
+            const ctl = e.type === 'click' ? t.closest('button') : (t.matches('input[type="date"]') ? t.parentElement : t);
+            if (ctl && !ctl.closest('#vendor-list-container, tbody, #bills-cards, #credits-cards, #payments-cards, #dashboard-bills-cards')) {
+                ctl.classList.remove('filter-pulse'); void ctl.offsetWidth; ctl.classList.add('filter-pulse');
+                setTimeout(() => ctl.classList.remove('filter-pulse'), 650);
+            }
+        }
+        ['change', 'input', 'click'].forEach(ev => document.addEventListener(ev, armFilterAnim, true));
+        function replayList(el, soft) {
+            if (!el || !el.children.length) return;
+            const cls = soft || animLevel() !== 'full' ? 'stagger-soft' : 'stagger';
+            el.classList.remove('stagger', 'stagger-soft'); void el.offsetWidth; el.classList.add(cls);
+            clearTimeout(el._staggerT); el._staggerT = setTimeout(() => el.classList.remove(cls), 900);
+        }
+        function setupFilterAnimations() {
+            const lists = ['bills-cards', 'bills-table-tbody', 'bills-totals', 'credits-cards', 'credits-table-tbody', 'credits-totals', 'payments-cards', 'payments-table-tbody', 'dashboard-bills-tbody', 'dashboard-bills-cards', 'vendor-list-container'];
+            lists.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                let sig = '';
+                new MutationObserver(() => {
+                    // Vendor list: only re-animate when the set of vendors changed, not when one is just selected
+                    const now = id === 'vendor-list-container' ? [...el.children].map(c => c.dataset.vid || '').join('|') : null;
+                    const same = now !== null && now === sig; if (now !== null) sig = now;
+                    if (Date.now() > filterAnim.until || animLevel() === 'off' || same) return;
+                    replayList(el, filterAnim.soft);
+                }).observe(el, { childList: true });
+            });
+            ['bills-count', 'credits-count'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                new MutationObserver(() => {
+                    if (Date.now() > filterAnim.until || animLevel() === 'off') return;
+                    el.classList.remove('count-pop'); void el.offsetWidth; el.classList.add('count-pop');
+                }).observe(el, { childList: true, characterData: true, subtree: true });
+            });
+            const lv = document.getElementById('vendor-ledger-view');
+            if (lv) new MutationObserver(() => {
+                if (Date.now() > filterAnim.until || animLevel() === 'off') return;
+                lv.querySelectorAll('tbody, .divide-y').forEach(x => { if (x.children.length) replayList(x, filterAnim.soft); });
+            }).observe(lv, { childList: true });
         }
 
         // Dashboard numbers count up to their new value
