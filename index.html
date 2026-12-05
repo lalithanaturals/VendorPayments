@@ -130,6 +130,11 @@
         @media (min-width: 640px) { .modal-overlay:not(.hidden) .sheet { animation: popIn .22s ease-out; } }
         .mnav-btn.text-brand-600 svg { animation: navPop .35s ease-out; }
         @media (min-width: 1280px) { #vendor-ledger-view table.fit th, #vendor-ledger-view table.fit td { padding: 8px 5px; } #vendor-ledger-view table.fit th:first-child, #vendor-ledger-view table.fit td:first-child { padding-left: 12px; } }
+        /* Ledger: paid bills green, unpaid bills red */
+        .ledger-paid { background-color: rgba(16, 185, 129, .09) !important; box-shadow: inset 3px 0 0 #10b981; }
+        .ledger-unpaid { background-color: rgba(244, 63, 94, .07) !important; box-shadow: inset 3px 0 0 #f43f5e; }
+        .dark .ledger-paid { background-color: rgba(16, 185, 129, .14) !important; }
+        .dark .ledger-unpaid { background-color: rgba(244, 63, 94, .12) !important; }
         /* Popups: frosted blur behind, and never taller than the screen */
         .modal-overlay { -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
         html.skin-glass .modal-overlay { -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
@@ -1649,7 +1654,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.4';
+        const APP_VERSION = 'v10.5';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1676,6 +1681,7 @@
         let ledgerFromDate = '';
         let ledgerBrand = 'all';   // brand filter inside one vendor's ledger
         let ledgerBranch = 'all';  // branch filter inside one vendor's ledger ('__none__' = bills with no branch)
+        let ledgerStatus = 'all';  // 'all' | 'paid' | 'unpaid' bills in the ledger
         let ledgerToDate = '';
         let currentBillTab = 'all';
         let currentUserRole = 'user';
@@ -3488,7 +3494,7 @@
         }
 
         function selectVendorForLedger(id) {
-            if (id !== selectedVendorIdForLedger) { ledgerBrand = 'all'; ledgerBranch = 'all'; }
+            if (id !== selectedVendorIdForLedger) { ledgerBrand = 'all'; ledgerBranch = 'all'; ledgerStatus = 'all'; }
             selectedVendorIdForLedger = id;
             renderVendorList();
             // Bring the ledger into view if it is above (or below) the screen
@@ -3526,10 +3532,17 @@
             return set.has('__none__') ? [...named, '__none__'] : named;
         }
         function branchLabel(b) { return b === '__none__' || !b ? 'No branch' : b; }
-        function billMatchesLedger(b, brand = ledgerBrand, branch = ledgerBranch) {
+        function billIsPaid(b) { return getBillBalance(b) <= 0.009; }
+        function billMatchesLedger(b, brand = ledgerBrand, branch = ledgerBranch, status = ledgerStatus) {
             if (brand !== 'all' && !(b.brands || []).includes(brand)) return false;
             if (branch !== 'all' && (b.branch || '__none__') !== branch) return false;
+            if (status === 'paid' && !billIsPaid(b)) return false;
+            if (status === 'unpaid' && billIsPaid(b)) return false;
             return true;
+        }
+        function setLedgerStatus(v) {
+            ledgerStatus = ['paid', 'unpaid'].includes(v) ? v : 'all';
+            renderVendorLedger();
         }
         function setLedgerBranch(v) {
             ledgerBranch = v || 'all';
@@ -3551,12 +3564,12 @@
         function billCols(bill) {
             return bill ? { branch: bill.branch || '', invoice: bill.billNo, brands: (bill.brands || []).join(', ') } : { branch: '', invoice: '', brands: '' };
         }
-        function buildVendorTxns(vendor, brand = 'all', branch = 'all') {
+        function buildVendorTxns(vendor, brand = 'all', branch = 'all', status = 'all') {
             const rawTxns = [];
             const ob = Number(vendor.openingBalance || 0);
             // With a brand / branch picked: only those bills, and the payments / credit notes made against those bills
-            const byBrand = (brand && brand !== 'all') || (branch && branch !== 'all');
-            const brandBillIds = byBrand ? new Set(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b, brand || 'all', branch || 'all')).map(b => b.id)) : null;
+            const byBrand = (brand && brand !== 'all') || (branch && branch !== 'all') || (status && status !== 'all');
+            const brandBillIds = byBrand ? new Set(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b, brand || 'all', branch || 'all', status || 'all')).map(b => b.id)) : null;
             if (ob !== 0 && !byBrand) {
                 rawTxns.push({ date: '', sortKey: '0000-00-00', desc: 'Opening Balance', debit: ob > 0 ? ob : 0, credit: ob < 0 ? Math.abs(ob) : 0 });
             }
@@ -3564,15 +3577,15 @@
                 const brandStr = (b.brands || []).join(', ');
                 rawTxns.push({ billId: b.id, date: b.billDate, sortKey: b.billDate + '1', branch: b.branch || '', invoice: b.billNo, brands: brandStr, desc: `Bill${b.notes ? ' (' + b.notes + ')' : ''}`, debit: Number(b.amount), credit: 0 });
             });
-            const generalCreditHere = c => !c.billId && (brand || 'all') === 'all' && branch && branch !== 'all' && (c.branch || '__none__') === branch;
+            const generalCreditHere = c => !c.billId && (brand || 'all') === 'all' && (status || 'all') === 'all' && branch && branch !== 'all' && (c.branch || '__none__') === branch;
             dbState.credits.filter(c => c.vendorId === vendor.id && (!byBrand || brandBillIds.has(c.billId) || generalCreditHere(c))).forEach(c => {
                 const linkedBill = dbState.bills.find(b => b.id === c.billId);
                 const cc = billCols(linkedBill); if (!linkedBill && c.branch) cc.branch = c.branch;
-                rawTxns.push({ date: c.date, sortKey: c.date + '2', ...cc, desc: `Credit Note #${c.creditNo} (${c.reason})`, debit: 0, credit: Number(c.amount) });
+                rawTxns.push({ refBillId: c.billId || '', date: c.date, sortKey: c.date + '2', ...cc, desc: `Credit Note #${c.creditNo} (${c.reason})`, debit: 0, credit: Number(c.amount) });
             });
             dbState.payments.filter(p => p.vendorId === vendor.id && (!byBrand || brandBillIds.has(p.billId))).forEach(p => {
                 const linkedBill = dbState.bills.find(b => b.id === p.billId);
-                rawTxns.push({ date: p.date, sortKey: p.date + '3', ...billCols(linkedBill), desc: `Payment via ${p.mode}${linkedBill ? '' : ' (On Account)'} [Ref: ${p.reference || 'N/A'}]`, debit: 0, credit: Number(p.amount) });
+                rawTxns.push({ refBillId: p.billId || '', date: p.date, sortKey: p.date + '3', ...billCols(linkedBill), desc: `Payment via ${p.mode}${linkedBill ? '' : ' (On Account)'} [Ref: ${p.reference || 'N/A'}]`, debit: 0, credit: Number(p.amount) });
             });
             rawTxns.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
             let runningBal = 0;
@@ -3581,8 +3594,8 @@
         }
 
         // Applies the From/To filter and adds a "Balance brought forward" line
-        function ledgerRowsForPeriod(vendor, from, to, brand = ledgerBrand, branch = ledgerBranch) {
-            const all = buildVendorTxns(vendor, brand, branch);
+        function ledgerRowsForPeriod(vendor, from, to, brand = ledgerBrand, branch = ledgerBranch, status = ledgerStatus) {
+            const all = buildVendorTxns(vendor, brand, branch, status);
             if (!from && !to) return all;
             const rows = [];
             let bf = 0, hasBf = false;
@@ -3611,18 +3624,22 @@
             if (ledgerBrand !== 'all' && !brands.includes(ledgerBrand)) ledgerBrand = 'all';
             const branches = vendorBranchList(vendor.id);
             if (ledgerBranch !== 'all' && !branches.includes(ledgerBranch)) ledgerBranch = 'all';
-            const byBrand = ledgerBrand !== 'all' || ledgerBranch !== 'all';
-            const filterName = [ledgerBranch !== 'all' ? branchShort(branchLabel(ledgerBranch)) || branchLabel(ledgerBranch) : '', ledgerBrand !== 'all' ? ledgerBrand : ''].filter(Boolean).join(' · ');
+            const byBrand = ledgerBrand !== 'all' || ledgerBranch !== 'all' || ledgerStatus !== 'all';
+            const filterName = [ledgerBranch !== 'all' ? branchShort(branchLabel(ledgerBranch)) || branchLabel(ledgerBranch) : '', ledgerBrand !== 'all' ? ledgerBrand : '', ledgerStatus !== 'all' ? (ledgerStatus === 'paid' ? 'Paid' : 'Unpaid') : ''].filter(Boolean).join(' · ');
             const displayTxns = ledgerRowsForPeriod(vendor, ledgerFromDate, ledgerToDate);
             const closing = byBrand
                 ? money(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b)).reduce((s, b) => s + Math.max(0, getBillBalance(b)), 0)
-                    - (ledgerBrand === 'all' ? dbState.credits.filter(c => c.vendorId === vendor.id && !c.billId && c.branch && c.branch === ledgerBranch).reduce((s, c) => s + Number(c.amount || 0), 0) : 0))
+                    - (ledgerBrand === 'all' && ledgerStatus === 'all' ? dbState.credits.filter(c => c.vendorId === vendor.id && !c.billId && c.branch && c.branch === ledgerBranch).reduce((s, c) => s + Number(c.amount || 0), 0) : 0))
                 : getVendorOutstanding(vendor.id);
             const split = vendorBranchOutstanding(vendor.id);
 
+            // Paid bills green, unpaid red: tinted bill rows + a dot on every line that belongs to a bill
+            const txStatus = t => { const b = dbState.bills.find(x => x.id === (t.billId || t.refBillId)); return b ? (billIsPaid(b) ? 'paid' : 'unpaid') : ''; };
+            const dot = st => st ? `<span class="inline-block w-2 h-2 rounded-full mr-1.5 align-middle ${st === 'paid' ? 'bg-emerald-500' : 'bg-rose-500'}" title="${st === 'paid' ? 'Paid' : 'Unpaid'}"></span>` : '<span class="inline-block w-2 h-2 mr-1.5"></span>';
+            const rowTint = t => { if (!t.billId) return ''; return txStatus(t) === 'paid' ? 'ledger-paid' : 'ledger-unpaid'; };
             const rows = displayTxns.map(t => `
-                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                    <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(t.date || '')}">${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
+                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 ${rowTint(t)}">
+                    <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(t.date || '')}">${dot(txStatus(t))}${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap" title="${esc(t.branch || '')}">${t.branch ? esc(branchShort(t.branch)) : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.invoice ? '#' + esc(t.invoice).replace(/\//g, '/<wbr>') : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
@@ -3668,6 +3685,9 @@
                             <select id="ledger-brand" onchange="setLedgerBrand(this.value)" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] font-semibold focus:outline-none cursor-pointer max-w-[160px]">
                                 <option value="all">All brands</option>${brands.map(x => `<option value="${esc(x)}" ${x === ledgerBrand ? 'selected' : ''}>${esc(x)}</option>`).join('')}
                             </select></label>` : ''}
+                        <div class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-[11px] font-semibold" role="group" aria-label="Bill status">
+                            ${[['all', 'All', ''], ['paid', 'Paid', 'bg-emerald-500'], ['unpaid', 'Unpaid', 'bg-rose-500']].map(([v, l, c]) => `<button type="button" onclick="setLedgerStatus('${v}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg cursor-pointer ${ledgerStatus === v ? (v === 'paid' ? 'bg-emerald-600 text-white' : v === 'unpaid' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm') : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}">${c ? `<span class="w-2 h-2 rounded-full ${ledgerStatus === v ? 'bg-white' : c}"></span>` : ''}${l}</button>`).join('')}
+                        </div>
                         <div class="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl text-[11px]">
                             <span class="text-slate-400">From:</span>
                             <input type="date" id="ledger-from-date" value="${ledgerFromDate}" onchange="setLedgerDateFilter()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
@@ -3682,8 +3702,8 @@
                 </div>
                 <div class="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
                     ${displayTxns.length ? displayTxns.map(t => `
-                    <div class="px-4 py-3 text-xs">
-                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${esc(t.desc)}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
+                    <div class="px-4 py-3 text-xs ${rowTint(t)}">
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${dot(txStatus(t))}${esc(t.desc)}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
                         <div class="flex justify-between gap-3 mt-0.5 text-[11px] text-slate-500"><span>${t.date ? formatDateDDMMYYYY(t.date) : '—'}${t.branch ? ' · ' + esc(branchShort(t.branch)) : ''}${t.invoice ? ' · #' + esc(t.invoice) : ''}${t.brands ? ' · ' + esc(t.brands) : ''}</span><span class="whitespace-nowrap ${t.credit ? 'text-emerald-600' : ''}">${t.debit ? '+' + formatCurrency(t.debit) : '−' + formatCurrency(t.credit)}</span></div>
                         ${t.billId ? `<div class="mt-2 flex justify-end">${ledgerBillActions(t)}</div>` : ''}
                     </div>`).join('') : `<p class="p-6 text-center text-slate-400 text-xs">No transactions in the selected range</p>`}
@@ -3734,7 +3754,7 @@
         }
 
         function periodLabel() {
-            return `${ledgerFromDate ? formatDateDDMMYYYY(ledgerFromDate) : 'Beginning'} to ${ledgerToDate ? formatDateDDMMYYYY(ledgerToDate) : 'Today'}${ledgerBranch !== 'all' ? ' · Branch: ' + branchLabel(ledgerBranch) : ''}${ledgerBrand !== 'all' ? ' · Brand: ' + ledgerBrand : ''}`;
+            return `${ledgerFromDate ? formatDateDDMMYYYY(ledgerFromDate) : 'Beginning'} to ${ledgerToDate ? formatDateDDMMYYYY(ledgerToDate) : 'Today'}${ledgerBranch !== 'all' ? ' · Branch: ' + branchLabel(ledgerBranch) : ''}${ledgerBrand !== 'all' ? ' · Brand: ' + ledgerBrand : ''}${ledgerStatus !== 'all' ? ' · ' + (ledgerStatus === 'paid' ? 'Paid bills' : 'Unpaid bills') : ''}`;
         }
 
         function safeFileName(s) { return String(s).replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'Vendor'; }
