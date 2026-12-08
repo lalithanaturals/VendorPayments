@@ -151,6 +151,22 @@
         @keyframes countPop { 0% { opacity: .3; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
         .count-pop { animation: countPop .3s ease-out; }
         @media (prefers-reduced-motion: reduce) { .filter-pulse, .stagger-soft > *, .filter-panel, .vendor-pop, .vendor-pop .vendor-sel-tick, .count-pop { animation: none !important; } }
+        /* Ledger bill selection */
+        .ledger-chk, .ledger-chk-all { width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; accent-color: rgb(var(--brand-600)); cursor: pointer; }
+        html .ledger-sel-row, html.skin-glass:not(.dark) .ledger-sel-row { background-color: rgb(var(--brand-500) / .14) !important; box-shadow: inset 3px 0 0 rgb(var(--brand-600)) !important; }
+        #ledger-sel-bar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%); bottom: 20px; width: min(560px, calc(100vw - 24px)); animation: selBarIn .25s ease-out; }
+        #ledger-sel-bar.hidden { display: none; }
+        .sel-bar-inner { background: rgba(15, 23, 42, .94); color: #fff; border-radius: 18px; padding: 12px 14px; box-shadow: 0 18px 40px -12px rgba(15,23,42,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        @keyframes selBarIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+        @media (max-width: 767px) { #ledger-sel-bar { bottom: calc(78px + env(safe-area-inset-bottom)); } }
+        body.has-sel-bar main { padding-bottom: 190px !important; }
+        /* Go to top (phones) */
+        #go-top { position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 40; width: 44px; height: 44px; border-radius: 999px; background: rgb(var(--brand-600)); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px -8px rgb(var(--brand-600) / .7); opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; transition: opacity .2s, transform .2s; }
+        #go-top.go-top-on { opacity: 1; transform: none; pointer-events: auto; }
+        body.has-sel-bar #go-top { bottom: calc(220px + env(safe-area-inset-bottom)); }
+        @media (max-width: 767px) { body.has-sel-bar #toast { bottom: calc(215px + env(safe-area-inset-bottom)); } }
+        @media (min-width: 768px) { body.has-sel-bar #toast { bottom: 150px; } }
+        @media (min-width: 768px) { #go-top { display: none !important; } }
         /* Date range picker */
         .drp-btn { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
         .drp-btn:hover { border-color: rgb(var(--brand-500)); }
@@ -1743,6 +1759,45 @@
         </div>
     </div>
 
+    <!-- Mark selected bills as paid -->
+    <div id="bulkPayModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4 hidden modal-overlay">
+        <div class="bg-white dark:bg-slate-900 sheet rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="h-10 w-10 shrink-0 rounded-full bg-emerald-100 dark:bg-emerald-950/50 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i></div>
+                <div class="min-w-0">
+                    <h3 id="bulkPayTitle" class="text-base font-bold text-slate-900 dark:text-white">Mark bills as paid</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Records a payment for the full balance of each bill.</p>
+                </div>
+            </div>
+            <div id="bulkPayList" class="p-3 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs space-y-1.5 max-h-48 overflow-y-auto"></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="bulkPayDate" class="block text-[11px] font-semibold text-slate-500 mb-1">Payment date</label>
+                    <input type="date" id="bulkPayDate" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                </div>
+                <div>
+                    <label for="bulkPayMode" class="block text-[11px] font-semibold text-slate-500 mb-1">Paid by</label>
+                    <select id="bulkPayMode" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
+                </div>
+                <div class="col-span-2">
+                    <label for="bulkPayRef" class="block text-[11px] font-semibold text-slate-500 mb-1">UTR / Reference (optional)</label>
+                    <input type="text" id="bulkPayRef" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                </div>
+                <div class="col-span-2">
+                    <label for="bulkPayNotes" class="block text-[11px] font-semibold text-slate-500 mb-1">Notes (optional)</label>
+                    <input type="text" id="bulkPayNotes" class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                </div>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button type="button" onclick="cancelModal('bulkPayModal')" class="px-4 py-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                <button type="button" onclick="confirmBulkPay()" class="px-4 py-3 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">Mark as paid</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Go to top (phones) -->
+    <button type="button" id="go-top" class="md:hidden" aria-label="Go to top"><i data-lucide="arrow-up" class="w-5 h-5"></i></button>
+
     <!-- New version banner -->
     <div id="update-banner" class="hidden fixed top-0 inset-x-0 z-[80] pt-safe">
         <div class="m-3 md:mx-auto md:max-w-md bg-brand-600 text-white rounded-xl shadow-xl px-4 py-3 flex items-center gap-3 text-xs font-semibold">
@@ -1764,7 +1819,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.8';
+        const APP_VERSION = 'v10.9';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -1891,6 +1946,7 @@
             setupBillPickers();
             setupTableSorting();
             setupFilterAnimations();
+            setupGoTop();
             // Warn as soon as an invoice number that already exists for the vendor is entered.
             // Small delay so tapping Cancel/× on the bill form doesn't pop the warning.
             const billNoInput = document.getElementById('bBillNo');
@@ -2094,6 +2150,7 @@
             if (isLookup() && tabId !== 'bills') tabId = 'bills';
             if (!isAdmin() && (tabId === 'payments' || tabId === 'settings')) { checkAdminAction(() => switchTab(tabId)); return; }
             currentTab = tabId;
+            if (typeof renderLedgerSelBar === 'function') renderLedgerSelBar();
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.nav-btn').forEach(el => {
                 el.classList.remove('bg-brand-50', 'dark:bg-brand-950/40', 'text-brand-600', 'dark:text-brand-400');
@@ -3607,7 +3664,7 @@
         }
 
         function selectVendorForLedger(id) {
-            if (id !== selectedVendorIdForLedger) { ledgerBrand = 'all'; ledgerBranch = 'all'; ledgerStatus = 'all'; }
+            if (id !== selectedVendorIdForLedger) { ledgerBrand = 'all'; ledgerBranch = 'all'; ledgerStatus = 'all'; ledgerSel.clear(); }
             const changed = id !== selectedVendorIdForLedger;
             selectedVendorIdForLedger = id;
             renderVendorList();
@@ -3737,7 +3794,7 @@
                 return;
             }
 
-            if (!adminView) { view.innerHTML = managerVendorCard(vendor); refreshIcons(); return; }
+            if (!adminView) { ledgerSelectMode = false; ledgerSel.clear(); renderLedgerSelBar(); view.innerHTML = managerVendorCard(vendor); refreshIcons(); return; }
             const brands = vendorBrands(vendor.id);
             if (ledgerBrand !== 'all' && !brands.includes(ledgerBrand)) ledgerBrand = 'all';
             const branches = vendorBranchList(vendor.id);
@@ -3745,6 +3802,8 @@
             const byBrand = ledgerBrand !== 'all' || ledgerBranch !== 'all' || ledgerStatus !== 'all';
             const filterName = [ledgerBranch !== 'all' ? branchShort(branchLabel(ledgerBranch)) || branchLabel(ledgerBranch) : '', ledgerBrand !== 'all' ? ledgerBrand : '', ledgerStatus !== 'all' ? (ledgerStatus === 'paid' ? 'Paid' : 'Unpaid') : ''].filter(Boolean).join(' · ');
             const displayTxns = ledgerRowsForPeriod(vendor, ledgerFromDate, ledgerToDate);
+            ledgerVisibleBillIds = [...new Set(displayTxns.filter(t => t.billId).map(t => t.billId))];
+            [...ledgerSel].forEach(id => { if (!dbState.bills.some(b => b.id === id && b.vendorId === vendor.id)) ledgerSel.delete(id); });
             const closing = byBrand
                 ? money(dbState.bills.filter(b => b.vendorId === vendor.id && billMatchesLedger(b)).reduce((s, b) => s + Math.max(0, getBillBalance(b)), 0)
                     - (ledgerBrand === 'all' && ledgerStatus === 'all' ? dbState.credits.filter(c => c.vendorId === vendor.id && !c.billId && c.branch && c.branch === ledgerBranch).reduce((s, c) => s + Number(c.amount || 0), 0) : 0))
@@ -3756,8 +3815,8 @@
             const dot = st => st ? `<span class="inline-block w-2 h-2 rounded-full mr-1.5 align-middle ${st === 'paid' ? 'bg-emerald-500' : 'bg-rose-500'}" title="${st === 'paid' ? 'Paid' : 'Unpaid'}"></span>` : '<span class="inline-block w-2 h-2 mr-1.5"></span>';
             const rowTint = t => { if (!t.billId) return ''; return txStatus(t) === 'paid' ? 'ledger-paid' : 'ledger-unpaid'; };
             const rows = displayTxns.map(t => `
-                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 ${rowTint(t)}">
-                    <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(t.date || '')}">${dot(txStatus(t))}${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
+                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 ${rowTint(t)} ${ledgerSelectMode && t.billId && ledgerSel.has(t.billId) ? 'ledger-sel-row' : ''}">
+                    <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(t.date || '')}">${ledgerBillCheckbox(t)}${dot(txStatus(t))}${t.date ? formatDateDDMMYYYY(t.date) : '—'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap" title="${esc(t.branch || '')}">${t.branch ? esc(branchShort(t.branch)) : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.invoice ? '#' + esc(t.invoice).replace(/\//g, '/<wbr>') : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
@@ -3806,6 +3865,7 @@
                         <div class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-[11px] font-semibold" role="group" aria-label="Bill status">
                             ${[['all', 'All', ''], ['paid', 'Paid', 'bg-emerald-500'], ['unpaid', 'Unpaid', 'bg-rose-500']].map(([v, l, c]) => `<button type="button" onclick="setLedgerStatus('${v}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg cursor-pointer ${ledgerStatus === v ? (v === 'paid' ? 'bg-emerald-600 text-white' : v === 'unpaid' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm') : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}">${c ? `<span class="w-2 h-2 rounded-full ${ledgerStatus === v ? 'bg-white' : c}"></span>` : ''}${l}</button>`).join('')}
                         </div>
+                        <button type="button" onclick="toggleLedgerSelectMode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer ${ledgerSelectMode ? 'bg-brand-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-500'}"><i data-lucide="${ledgerSelectMode ? 'x' : 'check-square'}" class="w-3.5 h-3.5"></i>${ledgerSelectMode ? 'Cancel select' : 'Select bills'}</button>
                         ${drpButton('ledgerDateBtn', ledgerFromDate, ledgerToDate)}
                         ${ledgerBranch !== 'all' || ledgerBrand !== 'all' || ledgerStatus !== 'all' || ledgerFromDate || ledgerToDate ? `<button type="button" onclick="clearLedgerFilters()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i>Clear filters</button>` : ''}
                         <button onclick="openBillForVendor('${vendor.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"><i data-lucide="file-plus" class="w-3.5 h-3.5"></i><span>Record New Bill</span></button>
@@ -3816,8 +3876,8 @@
                 </div>
                 <div class="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
                     ${displayTxns.length ? displayTxns.map(t => `
-                    <div class="px-4 py-3 text-xs ${rowTint(t)}">
-                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${dot(txStatus(t))}${esc(t.desc)}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
+                    <div class="ledger-mrow px-4 py-3 text-xs ${rowTint(t)} ${ledgerSelectMode && t.billId && ledgerSel.has(t.billId) ? 'ledger-sel-row' : ''}">
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${ledgerBillCheckbox(t)}${dot(txStatus(t))}${esc(t.desc)}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
                         <div class="flex justify-between gap-3 mt-0.5 text-[11px] text-slate-500"><span>${t.date ? formatDateDDMMYYYY(t.date) : '—'}${t.branch ? ' · ' + esc(branchShort(t.branch)) : ''}${t.invoice ? ' · #' + esc(t.invoice) : ''}${t.brands ? ' · ' + esc(t.brands) : ''}</span><span class="whitespace-nowrap ${t.credit ? 'text-emerald-600' : ''}">${t.debit ? '+' + formatCurrency(t.debit) : '−' + formatCurrency(t.credit)}</span></div>
                         ${t.billId ? `<div class="mt-2 flex justify-end">${ledgerBillActions(t)}</div>` : ''}
                     </div>`).join('') : `<p class="p-6 text-center text-slate-400 text-xs">No transactions in the selected range</p>`}
@@ -3826,7 +3886,7 @@
                     <table class="fit w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-slate-50/70 dark:bg-slate-800/40 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
-                                <th class="p-3 whitespace-nowrap">Date</th>
+                                <th class="p-3 whitespace-nowrap">${ledgerSelectMode ? '<input type="checkbox" id="ledger-chk-all" class="ledger-chk-all" title="Select all bills" onclick="event.stopPropagation()" onchange="selectLedgerBills(this.checked ? \'all\' : \'none\')">' : ''}Date</th>
                                 <th class="p-3">Branch</th>
                                 <th class="p-3 whitespace-nowrap">Invoice No.</th>
                                 <th class="p-3">Brands</th>
@@ -3844,6 +3904,7 @@
                 </div>
             `;
             refreshIcons();
+            paintLedgerSelection();
         }
 
         // Pay / Edit / Delete buttons for a bill line in the vendor ledger
@@ -5586,6 +5647,143 @@
                     setTimeout(() => el.classList.remove('stagger'), 900);
                 });
             }
+        }
+
+        /* ---------- Ledger: select bills → total, mark as paid, delete ---------- */
+        let ledgerSelectMode = false;
+        const ledgerSel = new Set();
+        let ledgerVisibleBillIds = [];
+        function toggleLedgerSelectMode(on) {
+            ledgerSelectMode = on === undefined ? !ledgerSelectMode : !!on;
+            if (!ledgerSelectMode) ledgerSel.clear();
+            renderVendorLedger();
+        }
+        function ledgerBillCheckbox(t) {
+            if (!ledgerSelectMode || !t.billId) return '';
+            return `<input type="checkbox" class="ledger-chk" data-bill="${esc(t.billId)}" ${ledgerSel.has(t.billId) ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleLedgerSel('${t.billId}', this.checked)" aria-label="Select bill">`;
+        }
+        function toggleLedgerSel(id, on) {
+            if (on) ledgerSel.add(id); else ledgerSel.delete(id);
+            paintLedgerSelection();
+        }
+        function selectLedgerBills(which) {
+            ledgerSel.clear();
+            if (which !== 'none') ledgerVisibleBillIds.forEach(id => {
+                const b = dbState.bills.find(x => x.id === id);
+                if (b && (which === 'all' || (which === 'unpaid' && getBillBalance(b) > 0.009))) ledgerSel.add(id);
+            });
+            paintLedgerSelection();
+        }
+        // Tick boxes, row highlight and the bottom bar, without redrawing the whole ledger
+        function paintLedgerSelection() {
+            document.querySelectorAll('#vendor-ledger-view .ledger-chk').forEach(c => {
+                c.checked = ledgerSel.has(c.dataset.bill);
+                c.closest('tr, .ledger-mrow')?.classList.toggle('ledger-sel-row', c.checked);
+            });
+            const all = document.getElementById('ledger-chk-all');
+            if (all) { const n = ledgerVisibleBillIds.filter(id => ledgerSel.has(id)).length; all.checked = n > 0 && n === ledgerVisibleBillIds.length; all.indeterminate = n > 0 && n < ledgerVisibleBillIds.length; }
+            renderLedgerSelBar();
+        }
+        function ledgerSelectedBills() { return [...ledgerSel].map(id => dbState.bills.find(b => b.id === id)).filter(Boolean); }
+        function renderLedgerSelBar() {
+            let bar = document.getElementById('ledger-sel-bar');
+            const show = ledgerSelectMode && currentTab === 'vendors';
+            if (!bar) { bar = document.createElement('div'); bar.id = 'ledger-sel-bar'; document.body.appendChild(bar); }
+            bar.classList.toggle('hidden', !show);
+            document.body.classList.toggle('has-sel-bar', show);
+            if (!show) return;
+            const bills = ledgerSelectedBills();
+            const total = money(bills.reduce((s, b) => s + (Number(b.amount) || 0), 0));
+            const unpaid = money(bills.reduce((s, b) => s + Math.max(0, getBillBalance(b)), 0));
+            const n = bills.length;
+            const chip = (label, fn) => `<button type="button" onclick="${fn}" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/20 cursor-pointer">${label}</button>`;
+            bar.innerHTML = `
+                <div class="sel-bar-inner">
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold">${n ? `${n} bill${n === 1 ? '' : 's'} selected` : 'Tick the bills you want'}</p>
+                            ${n ? `<p class="text-[11px] opacity-80">Total <b class="text-white text-sm">${formatCurrency(total)}</b> · Unpaid <b class="text-rose-300">${formatCurrency(unpaid)}</b></p>` : `<p class="text-[11px] opacity-70">${ledgerVisibleBillIds.length} bills in this view</p>`}
+                        </div>
+                        <div class="flex items-center gap-1">${chip('All', "selectLedgerBills('all')")}${chip('Unpaid', "selectLedgerBills('unpaid')")}${n ? chip('None', "selectLedgerBills('none')") : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-2 mt-2.5">
+                        <button type="button" onclick="openBulkPay()" ${unpaid > 0 ? '' : 'disabled'} class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer"><i data-lucide="check-circle-2" class="w-4 h-4"></i>Mark as paid</button>
+                        <button type="button" onclick="bulkDeleteBills()" ${n ? '' : 'disabled'} class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i>Delete</button>
+                        <button type="button" onclick="toggleLedgerSelectMode(false)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer">Done</button>
+                    </div>
+                </div>`;
+            refreshIcons();
+        }
+        // Mark as paid: one payment per bill for its full balance, all in one group
+        function openBulkPay() {
+            checkAdminAction(() => {
+                const bills = ledgerSelectedBills().filter(b => getBillBalance(b) > 0.009);
+                if (!bills.length) { showToast('The selected bills are already paid', 'error'); return; }
+                const total = money(bills.reduce((s, b) => s + getBillBalance(b), 0));
+                const skipped = ledgerSel.size - bills.length;
+                document.getElementById('bulkPayTitle').innerText = `Mark ${bills.length} bill${bills.length === 1 ? '' : 's'} as paid`;
+                document.getElementById('bulkPayList').innerHTML = bills.map(b => `<div class="flex justify-between gap-3"><span class="text-slate-500 truncate">#${esc(b.billNo)} · ${formatDateDDMMYYYY(b.billDate)}${b.branch ? ' · ' + esc(branchShort(b.branch)) : ''}</span><span class="font-semibold text-slate-900 dark:text-white whitespace-nowrap">${formatCurrency(getBillBalance(b))}</span></div>`).join('')
+                    + `<div class="flex justify-between gap-3 pt-1.5 mt-1 border-t border-slate-200 dark:border-slate-700"><span class="font-bold">Total to pay</span><span class="font-bold text-emerald-600">${formatCurrency(total)}</span></div>`
+                    + (skipped > 0 ? `<p class="text-[11px] text-slate-400 pt-1">${skipped} selected bill${skipped === 1 ? ' is' : 's are'} already paid and will be left as is.</p>` : '');
+                const mode = document.getElementById('bulkPayMode');
+                const labels = { 'Bank Transfer': 'Bank Transfer (NEFT/RTGS)' };
+                mode.innerHTML = cfg().paymentModes.map(m => `<option value="${esc(m)}">${esc(labels[m] || m)}</option>`).join('');
+                mode.value = cfg().defaultMode;
+                document.getElementById('bulkPayDate').value = todayStr();
+                document.getElementById('bulkPayRef').value = '';
+                document.getElementById('bulkPayNotes').value = '';
+                openModal('bulkPayModal');
+            });
+        }
+        function confirmBulkPay() {
+            const bills = ledgerSelectedBills().filter(b => getBillBalance(b) > 0.009);
+            if (!bills.length) { closeModal('bulkPayModal'); return; }
+            const date = document.getElementById('bulkPayDate').value || todayStr();
+            const mode = document.getElementById('bulkPayMode').value;
+            const reference = document.getElementById('bulkPayRef').value.trim();
+            const notes = document.getElementById('bulkPayNotes').value.trim();
+            const groupId = 'g_' + Date.now(), st = stamp();
+            const recs = bills.map((b, i) => ({ id: `p_${Date.now()}_${i}`, groupId: bills.length > 1 ? groupId : undefined, vendorId: b.vendorId, date, mode, reference, billId: b.id, amount: money(getBillBalance(b)), notes, addedBy: st }));
+            recs.forEach(r => { if (!r.groupId) delete r.groupId; });
+            if (!commit(() => dbState.payments.push(...recs))) return;
+            closeModal('bulkPayModal');
+            const total = money(recs.reduce((s, r) => s + r.amount, 0));
+            ledgerSel.clear();
+            refreshAll();
+            renderVendorLedger();
+            showToast(`${recs.length} bill${recs.length === 1 ? '' : 's'} marked as paid · ${formatCurrency(total)}`, 'success', { label: 'WhatsApp', fn: () => whatsappPayment(recs[0].id) });
+        }
+        function bulkDeleteBills() {
+            checkAdminAction(() => {
+                const bills = ledgerSelectedBills();
+                if (!bills.length) return;
+                const ids = new Set(bills.map(b => b.id));
+                const pays = dbState.payments.filter(p => ids.has(p.billId));
+                const cns = dbState.credits.filter(c => ids.has(c.billId));
+                const total = money(bills.reduce((s, b) => s + (Number(b.amount) || 0), 0));
+                let detail = `${bills.map(b => '#' + b.billNo).join(', ')} – ${formatCurrency(total)} in all – will be removed from the vendor's ledger.`;
+                if (pays.length || cns.length) detail += ` Their ${pays.length} payment(s) and ${cns.length} credit note(s) will be kept and moved to "On Account" so the vendor balance stays correct.`;
+                askDelete(`Delete ${bills.length} bill${bills.length === 1 ? '' : 's'}?`, detail + ' You can restore them from Settings → Recently deleted for 30 days.', () => {
+                    bills.forEach(bill => {
+                        toTrash('bill', bill, { payments: pays.filter(p => p.billId === bill.id).map(x => x.id), credits: cns.filter(c => c.billId === bill.id).map(x => x.id) });
+                    });
+                    dbState.bills = dbState.bills.filter(b => !ids.has(b.id));
+                    dbState.payments.forEach(p => { if (ids.has(p.billId)) p.billId = ''; });
+                    dbState.credits.forEach(c => { if (ids.has(c.billId)) c.billId = ''; });
+                    ledgerSel.clear();
+                }, 'Yes, delete', `${bills.length} bill${bills.length === 1 ? '' : 's'} deleted`, { typeWord: bills.length > 1 ? 'DELETE' : '' });
+            });
+        }
+
+        /* ---------- Go to top (phones) ---------- */
+        function setupGoTop() {
+            const main = document.querySelector('main');
+            const btn = document.getElementById('go-top');
+            if (!main || !btn) return;
+            const upd = () => btn.classList.toggle('go-top-on', main.scrollTop > 450);
+            main.addEventListener('scroll', upd, { passive: true });
+            btn.addEventListener('click', () => main.scrollTo({ top: 0, behavior: animLevel() === 'off' ? 'auto' : 'smooth' }));
+            upd();
         }
 
         /* ---------- Date range picker: presets on the left, calendar on the right (used by every date filter) ---------- */
