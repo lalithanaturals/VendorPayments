@@ -151,6 +151,54 @@
         @keyframes countPop { 0% { opacity: .3; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
         .count-pop { animation: countPop .3s ease-out; }
         @media (prefers-reduced-motion: reduce) { .filter-pulse, .stagger-soft > *, .filter-panel, .vendor-pop, .vendor-pop .vendor-sel-tick, .count-pop { animation: none !important; } }
+        /* Date range picker */
+        .drp-btn { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+        .drp-btn:hover { border-color: rgb(var(--brand-500)); }
+        .drp-btn.drp-on { background: rgb(var(--brand-500) / .1); border-color: rgb(var(--brand-500)); color: rgb(var(--brand-700)); }
+        .dark .drp-btn { background: #1e293b; color: #f1f5f9; border-color: #334155; }
+        .dark .drp-btn.drp-on { background: rgb(var(--brand-500) / .2); color: rgb(var(--brand-300)); }
+        .drp-pop { position: fixed; z-index: 70; display: flex; gap: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 50px -12px rgba(15,23,42,.35); overflow: hidden; width: 600px; max-width: calc(100vw - 16px); animation: panelIn .2s ease-out; font-size: 13px; color: #0f172a; }
+        .drp-pop.hidden { display: none; }
+        .dark .drp-pop { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+        .drp-presets { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-right: 1px solid #e2e8f0; width: 205px; flex-shrink: 0; }
+        .dark .drp-presets { border-color: #334155; }
+        .drp-preset { text-align: left; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s; }
+        .drp-preset:hover { border-color: rgb(var(--brand-500)); background: rgb(var(--brand-500) / .06); }
+        .dark .drp-preset { background: #1e293b; border-color: #334155; color: #f1f5f9; }
+        .drp-preset.drp-preset-on, .dark .drp-preset.drp-preset-on { background: rgb(var(--brand-600)); border-color: rgb(var(--brand-600)); color: #fff; }
+        .drp-cal { flex: 1; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; }
+        .drp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+        .drp-arrow { width: 34px; height: 34px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f1f5f9; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .dark .drp-arrow { background: #1e293b; border-color: #334155; }
+        .drp-sel { border: none; background: transparent; font-weight: 700; font-size: 15px; cursor: pointer; padding: 4px 6px; color: inherit; }
+        .dark .drp-sel option { background: #0f172a; }
+        .drp-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; }
+        .drp-wd { text-align: center; font-size: 12px; color: #64748b; padding: 4px 0 6px; }
+        .drp-day { height: 34px; border: none; background: transparent; cursor: pointer; font-size: 13px; color: inherit; position: relative; transition: background .12s; border-radius: 999px; }
+        .drp-day:hover { background: rgb(var(--brand-500) / .12); }
+        .drp-out { color: #cbd5e1; }
+        .dark .drp-out { color: #475569; }
+        .drp-in { background: rgb(var(--brand-600)) !important; color: #fff; border-radius: 0; }
+        .drp-in.drp-l { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+        .drp-in.drp-r { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+        .drp-in.drp-out { color: rgba(255,255,255,.65); }
+        .drp-start { box-shadow: 0 0 0 2px rgb(var(--brand-300)); border-radius: 999px !important; }
+        .drp-today::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 16px; height: 2px; margin-left: -8px; background: currentColor; border-radius: 2px; }
+        .drp-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: #64748b; }
+        .drp-clear { font-weight: 600; color: #e11d48; cursor: pointer; background: none; border: none; }
+        @media (max-width: 639px) {
+            .drp-pop { flex-direction: column; width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow-y: auto; }
+            .drp-presets { flex-direction: row; flex-wrap: wrap; width: auto; border-right: none; border-bottom: 1px solid #e2e8f0; gap: 5px; }
+            .drp-preset { padding: 5px 9px; font-size: 12px; }
+        }
+        /* Search boxes: clearly visible in every theme */
+        html .search-strong, html.skin-glass:not(.dark) .search-strong { background-color: #fff !important; border: 1px solid #cbd5e1 !important; box-shadow: 0 1px 3px rgba(15,23,42,.08); color: #0f172a; }
+        html .search-strong::placeholder { color: #64748b; }
+        html.dark .search-strong, html.dark.skin-glass .search-strong { background-color: #1e293b !important; border-color: #475569 !important; color: #f1f5f9; }
+        html.dark .search-strong::placeholder { color: #94a3b8; }
+        .search-strong:focus { border-color: rgb(var(--brand-500)) !important; }
+        .search-icon-strong { color: #475569 !important; z-index: 1; }
+        .dark .search-icon-strong { color: #94a3b8 !important; }
         /* Ledger: paid bills green, unpaid bills red */
         .ledger-paid { background-color: rgba(16, 185, 129, .09) !important; box-shadow: inset 3px 0 0 #10b981; }
         .ledger-unpaid { background-color: rgba(244, 63, 94, .07) !important; box-shadow: inset 3px 0 0 #f43f5e; }
@@ -565,8 +613,8 @@
                     <!-- Vendor Search & Filter Bar -->
                     <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div class="relative w-full sm:w-80">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                            <input type="text" id="vendor-search" oninput="renderVendorList()" placeholder="Search vendors by name or phone..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 search-icon-strong absolute left-3 top-2.5"></i>
+                            <input type="text" id="vendor-search" oninput="renderVendorList()" placeholder="Search vendors by name or phone..." class="search-strong w-full pl-9 pr-3 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                         </div>
                         <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
                             <!-- Vendor Name Filter Dropdown -->
@@ -617,8 +665,8 @@
                     <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
                         <div class="flex items-center gap-2">
                             <div class="relative flex-1 min-w-0">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                                <input type="search" id="bill-search" oninput="renderBillsTable()" placeholder="Search vendor, bill no, amount, note..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 search-icon-strong absolute left-3 top-2.5"></i>
+                                <input type="search" id="bill-search" oninput="renderBillsTable()" placeholder="Search vendor, bill no, amount, note..." class="search-strong w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                             </div>
                             <button onclick="toggleFilterPanel()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:text-brand-600 text-xs font-semibold transition cursor-pointer">
                                 <i data-lucide="filter" class="w-4 h-4"></i><span>Filter</span><span id="filter-count" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold leading-[18px] text-center"></span>
@@ -665,11 +713,10 @@
                                 <select id="filter-addedby" onchange="renderBillsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">Anyone</option></select>
                             </div>
                             <!-- Custom due-date range (shown when "Custom Date Range" is picked) -->
-                            <div id="custom-date-box" class="hidden col-span-2 sm:col-span-3 lg:col-span-6 items-center gap-2 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg text-[11px]">
-                                <span class="text-slate-400">Due from:</span>
-                                <input type="date" id="filter-from-date" onchange="renderBillsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
-                                <span class="text-slate-400">To:</span>
-                                <input type="date" id="filter-to-date" onchange="renderBillsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
+                            <div id="custom-date-box" class="hidden col-span-2 sm:col-span-3 lg:col-span-6 items-center gap-2 text-[11px]">
+                                <span class="text-slate-400 font-semibold">Due dates:</span>
+                                <input type="hidden" id="filter-from-date" value=""><input type="hidden" id="filter-to-date" value="">
+                                <div id="bill-date-wrap"></div>
                             </div>
                         </div>
                     </div>
@@ -730,8 +777,8 @@
                     <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
                         <div class="flex items-center gap-2">
                             <div class="relative flex-1 min-w-0">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                                <input type="search" id="credit-search" oninput="renderCreditsTable()" placeholder="Search vendor, credit note no, invoice, brand, reason, amount..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 search-icon-strong absolute left-3 top-2.5"></i>
+                                <input type="search" id="credit-search" oninput="renderCreditsTable()" placeholder="Search vendor, credit note no, invoice, brand, reason, amount..." class="search-strong w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                             </div>
                             <button onclick="toggleCreditFilterPanel()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:text-brand-600 text-xs font-semibold transition cursor-pointer">
                                 <i data-lucide="filter" class="w-4 h-4"></i><span>Filter</span><span id="credit-filter-count" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold leading-[18px] text-center"></span>
@@ -745,15 +792,8 @@
                             </div>
                             <div>
                                 <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Date</label>
-                                <select id="cf-date" onchange="toggleCreditDateRange(); renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
-                                    <option value="all">All dates</option>
-                                    <option value="today">Today</option>
-                                    <option value="yesterday">Yesterday</option>
-                                    <option value="week">Last 7 days</option>
-                                    <option value="month">This month</option>
-                                    <option value="lastmonth">Last month</option>
-                                    <option value="custom">Custom date range</option>
-                                </select>
+                                <input type="hidden" id="cf-date" value="all"><input type="hidden" id="cf-from" value=""><input type="hidden" id="cf-to" value="">
+                                <div id="cf-date-wrap"></div>
                             </div>
                             <div>
                                 <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Vendor</label>
@@ -774,12 +814,6 @@
                             <div>
                                 <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Added by</label>
                                 <select id="cf-addedby" onchange="renderCreditsTable()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"><option value="all">Anyone</option></select>
-                            </div>
-                            <div id="cf-date-box" class="hidden col-span-2 sm:col-span-4 lg:col-span-7 items-center gap-2 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-lg text-[11px]">
-                                <span class="text-slate-400">From:</span>
-                                <input type="date" id="cf-from" onchange="renderCreditsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
-                                <span class="text-slate-400">To:</span>
-                                <input type="date" id="cf-to" onchange="renderCreditsTable()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
                             </div>
                         </div>
                     </div>
@@ -826,8 +860,8 @@
                     </div>
 
                     <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-                        <input type="search" id="payment-search" oninput="renderPaymentsTable()" placeholder="Search vendor, UTR, mode, bill no, amount..." class="w-full pl-9 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 search-icon-strong absolute left-3 top-3"></i>
+                        <input type="search" id="payment-search" oninput="renderPaymentsTable()" placeholder="Search vendor, UTR, mode, bill no, amount..." class="search-strong w-full pl-9 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
                     </div>
 
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -1730,7 +1764,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v10.6';
+        const APP_VERSION = 'v10.8';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2556,8 +2590,10 @@
                 box.classList.add('flex');
                 const fromEl = document.getElementById('filter-from-date');
                 const toEl = document.getElementById('filter-to-date');
-                if (fromEl && !fromEl.value) fromEl.value = todayStr();
-                if (toEl && !toEl.value) toEl.value = todayStr();
+                const fresh = !fromEl.value && !toEl.value;
+                if (fresh) { const r = drpPresetRange('This Month'); fromEl.value = drpISO(r[0]); toEl.value = drpISO(r[1]); }
+                paintBillDateBtn();
+                if (fresh) setTimeout(() => { const b = document.getElementById('billDateBtn'); if (b) billDateBtnOpen(b); }, 60);
             } else {
                 box.classList.add('hidden');
                 box.classList.remove('flex');
@@ -3770,12 +3806,8 @@
                         <div class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-[11px] font-semibold" role="group" aria-label="Bill status">
                             ${[['all', 'All', ''], ['paid', 'Paid', 'bg-emerald-500'], ['unpaid', 'Unpaid', 'bg-rose-500']].map(([v, l, c]) => `<button type="button" onclick="setLedgerStatus('${v}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg cursor-pointer ${ledgerStatus === v ? (v === 'paid' ? 'bg-emerald-600 text-white' : v === 'unpaid' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm') : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}">${c ? `<span class="w-2 h-2 rounded-full ${ledgerStatus === v ? 'bg-white' : c}"></span>` : ''}${l}</button>`).join('')}
                         </div>
-                        <div class="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl text-[11px]">
-                            <span class="text-slate-400">From:</span>
-                            <input type="date" id="ledger-from-date" value="${ledgerFromDate}" onchange="setLedgerDateFilter()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
-                            <span class="text-slate-400">To:</span>
-                            <input type="date" id="ledger-to-date" value="${ledgerToDate}" onchange="setLedgerDateFilter()" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] focus:outline-none">
-                        </div>
+                        ${drpButton('ledgerDateBtn', ledgerFromDate, ledgerToDate)}
+                        ${ledgerBranch !== 'all' || ledgerBrand !== 'all' || ledgerStatus !== 'all' || ledgerFromDate || ledgerToDate ? `<button type="button" onclick="clearLedgerFilters()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i>Clear filters</button>` : ''}
                         <button onclick="openBillForVendor('${vendor.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer"><i data-lucide="file-plus" class="w-3.5 h-3.5"></i><span>Record New Bill</span></button>
                         <button onclick="editVendor('${vendor.id}')" class="px-3 py-1.5 rounded-xl ${btnCls} text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer">${lockIcon || '<i data-lucide="pencil" class="w-3.5 h-3.5"></i>'}<span>Edit Vendor</span></button>
                         <button onclick="checkAdminAction(() => openModal('ledgerFormatModal'))" title="Download Statement" class="px-3 py-1.5 rounded-xl ${btnCls} text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer">${lockIcon || '<i data-lucide="download" class="w-3.5 h-3.5"></i>'}<span>Statement</span></button>
@@ -4472,6 +4504,7 @@
             const cards = document.getElementById('credits-cards');
             if (!tbody) return;
             populateCreditFilters();
+            paintCreditDateBtn();
             updateCreditFilterCount();
             const f = creditFilterValues();
             const q = (document.getElementById('credit-search')?.value || '').toLowerCase().trim();
@@ -5553,6 +5586,167 @@
                     setTimeout(() => el.classList.remove('stagger'), 900);
                 });
             }
+        }
+
+        /* ---------- Date range picker: presets on the left, calendar on the right (used by every date filter) ---------- */
+        const DRP_PRESETS = ['Today', 'Yesterday', 'This Week', 'Last Week', 'This Month', 'Last Month', 'Current Financial Year', 'This Quarter', 'Last Quarter', 'Last Financial Year'];
+        const DRP_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        let drp = null;   // { anchor, from, to, pickStart, viewY, viewM, onApply }
+        function drpISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        function drpDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+        function drpPresetRange(name) {
+            const t = drpDate(todayStr());
+            const y = t.getFullYear(), m = t.getMonth();
+            const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+            const fyStart = m >= 3 ? y : y - 1;          // financial year starts 1 April
+            const q = Math.floor(m / 3);
+            switch (name) {
+                case 'Today': return [t, t];
+                case 'Yesterday': return [add(t, -1), add(t, -1)];
+                case 'This Week': { const s = add(t, -t.getDay()); return [s, add(s, 6)]; }
+                case 'Last Week': { const s = add(t, -t.getDay() - 7); return [s, add(s, 6)]; }
+                case 'This Month': return [new Date(y, m, 1), new Date(y, m + 1, 0)];
+                case 'Last Month': return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+                case 'Current Financial Year': return [new Date(fyStart, 3, 1), new Date(fyStart + 1, 2, 31)];
+                case 'This Quarter': return [new Date(y, q * 3, 1), new Date(y, q * 3 + 3, 0)];
+                case 'Last Quarter': return [new Date(y, q * 3 - 3, 1), new Date(y, q * 3, 0)];
+                case 'Last Financial Year': return [new Date(fyStart - 1, 3, 1), new Date(fyStart, 2, 31)];
+            }
+            return null;
+        }
+        function drpActivePreset(from, to) {
+            if (!from || !to) return '';
+            return DRP_PRESETS.find(p => { const r = drpPresetRange(p); return drpISO(r[0]) === from && drpISO(r[1]) === to; }) || '';
+        }
+        function drpFmt(s) { return drpDate(s).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
+        function drpLabel(from, to, empty = 'All dates') {
+            if (!from && !to) return empty;
+            if (from && to && from === to) return drpFmt(from);
+            return `${from ? drpFmt(from) : 'Beginning'} – ${to ? drpFmt(to) : 'Today'}`;
+        }
+        // The button that opens the picker (filters render it with their current range)
+        function drpButton(id, from, to, empty = 'All dates') {
+            const on = !!(from || to);
+            return `<button type="button" id="${id}" onclick="${id}Open(this)" class="drp-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-semibold cursor-pointer transition ${on ? 'drp-on' : ''}">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i><span class="whitespace-nowrap">${esc(drpLabel(from, to, empty))}</span><i data-lucide="chevron-down" class="w-3 h-3 opacity-60"></i></button>`;
+        }
+        function openDateRange(anchor, from, to, onApply) {
+            const base = drpDate(to || from || todayStr());
+            drp = { anchor, from: from || '', to: to || '', pickStart: '', viewY: base.getFullYear(), viewM: base.getMonth(), onApply };
+            let pop = document.getElementById('drp-pop');
+            if (!pop) {
+                pop = document.createElement('div');
+                pop.id = 'drp-pop';
+                pop.className = 'drp-pop';
+                document.body.appendChild(pop);
+                document.addEventListener('mousedown', e => { if (drp && !pop.contains(e.target) && !drp.anchor.contains(e.target)) closeDateRange(); }, true);
+                document.addEventListener('keydown', e => { if (e.key === 'Escape' && drp) closeDateRange(); });
+                window.addEventListener('resize', () => drp && placeDateRange());
+                window.addEventListener('scroll', e => { if (drp && !pop.contains(e.target)) placeDateRange(); }, true);
+            }
+            renderDateRange();
+            pop.classList.remove('hidden');
+            placeDateRange();
+        }
+        function closeDateRange() { document.getElementById('drp-pop')?.classList.add('hidden'); drp = null; }
+        function placeDateRange() {
+            const pop = document.getElementById('drp-pop');
+            if (!pop || !drp) return;
+            const r = drp.anchor.getBoundingClientRect();
+            const w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+            if (vw < 640) { pop.style.left = '8px'; pop.style.top = Math.max(8, Math.min(r.bottom + 6, vh - h - 8)) + 'px'; return; }
+            pop.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+            pop.style.top = (r.bottom + 6 + h > vh && r.top - 6 - h > 0 ? r.top - 6 - h : Math.max(8, Math.min(r.bottom + 6, vh - h - 8))) + 'px';
+        }
+        function drpApply(from, to) {
+            const cb = drp && drp.onApply;
+            closeDateRange();
+            if (cb) cb(from, to);
+        }
+        function drpPreset(name) { const r = drpPresetRange(name); drpApply(drpISO(r[0]), drpISO(r[1])); }
+        function drpNav(n) { const d = new Date(drp.viewY, drp.viewM + n, 1); drp.viewY = d.getFullYear(); drp.viewM = d.getMonth(); renderDateRange(); }
+        function drpSetView(y, m) { drp.viewY = Number(y); drp.viewM = Number(m); renderDateRange(); }
+        function drpPick(s) {
+            if (!drp.pickStart) { drp.pickStart = s; drp.from = s; drp.to = ''; renderDateRange(); return; }
+            const a = drp.pickStart < s ? drp.pickStart : s, b = drp.pickStart < s ? s : drp.pickStart;
+            drpApply(a, b);
+        }
+        function renderDateRange() {
+            const pop = document.getElementById('drp-pop');
+            if (!pop || !drp) return;
+            const { viewY: y, viewM: m } = drp;
+            const active = drp.pickStart ? '' : drpActivePreset(drp.from, drp.to);
+            const first = new Date(y, m, 1);
+            const start = new Date(y, m, 1 - first.getDay());
+            const today = todayStr();
+            const lo = drp.from, hi = drp.pickStart ? drp.from : drp.to;
+            let cells = '';
+            for (let i = 0; i < 42; i++) {
+                const d = new Date(start); d.setDate(start.getDate() + i);
+                if (i === 35 && d.getMonth() !== m) break;           // drop an empty 6th row
+                const s = drpISO(d);
+                const out = d.getMonth() !== m;
+                const inR = lo && hi && s >= lo && s <= hi;
+                const isS = s === lo, isE = s === hi;
+                const col = i % 7;
+                const cls = ['drp-day', out ? 'drp-out' : '', inR ? 'drp-in' : '', inR && (isS || col === 0) ? 'drp-l' : '', inR && (isE || col === 6) ? 'drp-r' : '', (drp.pickStart && isS) ? 'drp-start' : '', s === today ? 'drp-today' : ''].join(' ');
+                cells += `<button type="button" class="${cls}" onclick="drpPick('${s}')">${d.getDate()}</button>`;
+            }
+            const years = []; for (let yy = y - 6; yy <= Math.max(y + 2, Number(today.slice(0, 4)) + 1); yy++) years.push(yy);
+            pop.innerHTML = `
+                <div class="drp-presets">
+                    ${DRP_PRESETS.map(p => `<button type="button" class="drp-preset ${p === active ? 'drp-preset-on' : ''}" onclick="drpPreset('${p}')">${p}</button>`).join('')}
+                </div>
+                <div class="drp-cal">
+                    <div class="drp-head">
+                        <button type="button" class="drp-arrow" onclick="drpNav(-1)" aria-label="Previous month"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                        <select class="drp-sel" onchange="drpSetView(${y}, this.value)">${DRP_MONTHS.map((n, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${n}</option>`).join('')}</select>
+                        <select class="drp-sel" onchange="drpSetView(this.value, ${m})">${years.map(yy => `<option ${yy === y ? 'selected' : ''}>${yy}</option>`).join('')}</select>
+                        <button type="button" class="drp-arrow" onclick="drpNav(1)" aria-label="Next month"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="drp-grid">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<span class="drp-wd">${d}</span>`).join('')}${cells}</div>
+                    <div class="drp-foot">
+                        <span>${drp.pickStart ? 'Now tap the end date' : (drp.from || drp.to ? esc(drpLabel(drp.from, drp.to)) : 'Tap a start date, then an end date')}</span>
+                        <button type="button" class="drp-clear" onclick="drpApply('', '')">Show all dates</button>
+                    </div>
+                </div>`;
+            refreshIcons();
+        }
+
+        // Ledger date range
+        function ledgerDateBtnOpen(el) { openDateRange(el, ledgerFromDate, ledgerToDate, (f, t) => { filterAnim = { until: Date.now() + 700, soft: false }; ledgerFromDate = f; ledgerToDate = t; renderVendorLedger(); }); }
+        function clearLedgerFilters() {
+            ledgerBranch = 'all'; ledgerBrand = 'all'; ledgerStatus = 'all'; ledgerFromDate = ''; ledgerToDate = '';
+            renderVendorLedger();
+            showToast('Ledger filters cleared');
+        }
+        // Credit notes date range
+        function creditDateBtnOpen(el) {
+            openDateRange(el, document.getElementById('cf-from').value, document.getElementById('cf-to').value, (f, t) => {
+                filterAnim = { until: Date.now() + 700, soft: false };
+                document.getElementById('cf-from').value = f; document.getElementById('cf-to').value = t;
+                document.getElementById('cf-date').value = f || t ? 'custom' : 'all';
+                renderCreditsTable();
+            });
+        }
+        function paintCreditDateBtn() {
+            const box = document.getElementById('cf-date-wrap');
+            if (box) box.innerHTML = drpButton('creditDateBtn', document.getElementById('cf-from').value, document.getElementById('cf-to').value);
+        }
+        // Bills: custom due-date range
+        function billDateBtnOpen(el) {
+            openDateRange(el, document.getElementById('filter-from-date').value, document.getElementById('filter-to-date').value, (f, t) => {
+                filterAnim = { until: Date.now() + 700, soft: false };
+                document.getElementById('filter-from-date').value = f; document.getElementById('filter-to-date').value = t;
+                if (!f && !t) { document.getElementById('filter-duedate').value = 'all'; toggleCustomDateRange(); return; }
+                paintBillDateBtn();
+                renderBillsTable();
+            });
+        }
+        function paintBillDateBtn() {
+            const box = document.getElementById('bill-date-wrap');
+            if (box) box.innerHTML = drpButton('billDateBtn', document.getElementById('filter-from-date').value, document.getElementById('filter-to-date').value, 'Pick due dates');
+            refreshIcons();
         }
 
         // Filters, tabs, sort headers and vendor picks: re-animate the list they change (every section)
