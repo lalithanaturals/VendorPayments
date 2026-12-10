@@ -151,6 +151,24 @@
         @keyframes countPop { 0% { opacity: .3; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
         .count-pop { animation: countPop .3s ease-out; }
         @media (prefers-reduced-motion: reduce) { .filter-pulse, .stagger-soft > *, .filter-panel, .vendor-pop, .vendor-pop .vendor-sel-tick, .count-pop { animation: none !important; } }
+        /* To pay list */
+        .plan-pill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+        .plan-pill-late { background: #ea580c; }
+        html .plan-row, html.skin-glass:not(.dark) .plan-row { background-color: rgba(245, 158, 11, .10) !important; box-shadow: inset 3px 0 0 #f59e0b; }
+        html.dark .plan-row { background-color: rgba(245, 158, 11, .14) !important; }
+        html #vendor-list-container > div.vendor-plan:not(.vendor-card-selected) { box-shadow: inset 0 0 0 1.5px rgba(245, 158, 11, .55); border-radius: 14px; }
+        .plan-badge { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 700; line-height: 18px; text-align: center; }
+        .mnav-btn .plan-badge { position: absolute; top: 2px; left: 55%; margin: 0; }
+        .pay-view { color: #64748b; transition: background .15s, color .15s; }
+        .pay-view.pay-view-on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+        .dark .pay-view.pay-view-on { background: #334155; color: #fff; }
+        #pay-view-plan.pay-view-on { background: #f59e0b; color: #fff; }
+        .plan-chip { background: #f1f5f9; color: #334155; }
+        .dark .plan-chip { background: #1e293b; color: #e2e8f0; }
+        .plan-chip.plan-chip-on { background: #f59e0b; color: #fff; }
+        html .plan-hero, html.skin-glass .plan-hero { background: linear-gradient(135deg, #fbbf24, #f97316) !important; color: #fff !important; border: none !important; }
+        html .plan-btn, html.skin-glass .plan-btn { background: #f59e0b !important; color: #fff !important; }
+        html .plan-btn:hover { background: #d97706 !important; }
         /* Ledger bill selection */
         .ledger-chk, .ledger-chk-all { width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; accent-color: rgb(var(--brand-600)); cursor: pointer; }
         html .ledger-sel-row, html.skin-glass:not(.dark) .ledger-sel-row { background-color: rgb(var(--brand-500) / .14) !important; box-shadow: inset 3px 0 0 rgb(var(--brand-600)) !important; }
@@ -527,6 +545,8 @@
                         </div>
                     </div>
 
+                    <div id="dash-payplan" class="admin-only hidden"></div>
+
                     <div id="admin-home" class="admin-only flex flex-col gap-6">
                     <div id="getting-started" class="hidden bg-white dark:bg-slate-900 rounded-2xl border-2 border-brand-200 dark:border-brand-900 shadow-sm p-5 space-y-3"></div>
                     <div id="branch-chips" class="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1"></div>
@@ -875,8 +895,8 @@
                 <section id="tab-payments" class="tab-content hidden space-y-6 w-full">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
                         <div>
-                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Payment Records</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Track all outward vendor payments and modes.</p>
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white">Payments</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Plan what to pay each day, and track every payment made.</p>
                         </div>
                         <button onclick="openModal('paymentModal')" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
                             <i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i>
@@ -884,6 +904,14 @@
                         </button>
                     </div>
 
+                    <div class="flex items-center gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 w-full sm:w-auto sm:inline-flex">
+                        <button type="button" id="pay-view-plan" onclick="setPaymentsView('plan')" class="pay-view flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"><i data-lucide="calendar-check" class="w-4 h-4"></i>To pay</button>
+                        <button type="button" id="pay-view-made" onclick="setPaymentsView('made')" class="pay-view pay-view-on flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"><i data-lucide="list" class="w-4 h-4"></i>Payments made</button>
+                    </div>
+
+                    <div id="payments-plan-view" class="hidden space-y-4"></div>
+
+                    <div id="payments-made-view" class="space-y-6">
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 search-icon-strong absolute left-3 top-3"></i>
                         <input type="search" id="payment-search" oninput="renderPaymentsTable()" placeholder="Search vendor, UTR, mode, bill no, amount..." class="search-strong w-full pl-9 pr-3 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
@@ -909,6 +937,7 @@
                                 <tbody id="payments-table-tbody" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs"></tbody>
                             </table>
                         </div>
+                    </div>
                     </div>
                 </section>
 
@@ -1825,6 +1854,32 @@
         </div>
     </div>
 
+    <!-- Plan selected bills for a payment day -->
+    <div id="planModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-end sm:items-center justify-center sm:p-4 hidden modal-overlay">
+        <div class="bg-white dark:bg-slate-900 sheet rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-start gap-3">
+                <div class="h-10 w-10 shrink-0 rounded-full bg-amber-100 dark:bg-amber-950/50 flex items-center justify-center"><i data-lucide="calendar-plus" class="w-5 h-5 text-amber-600"></i></div>
+                <div class="min-w-0">
+                    <h3 id="planFormTitle" class="text-base font-bold text-slate-900 dark:text-white">Plan bills for payment</h3>
+                    <p id="planFormInfo" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+                </div>
+            </div>
+            <div>
+                <label for="planFormDate" class="block text-[11px] font-semibold text-slate-500 mb-1">Pay on</label>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-day="today" onclick="planFormQuick('today')" class="plan-chip px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">Today</button>
+                    <button type="button" data-day="tomorrow" onclick="planFormQuick('tomorrow')" class="plan-chip px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">Tomorrow</button>
+                    <input type="date" id="planFormDate" onchange="paintPlanFormChips()" class="flex-1 min-w-0 px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-amber-500 text-slate-900 dark:text-white">
+                </div>
+            </div>
+            <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                <button type="button" onclick="cancelModal('planModal')" class="px-4 py-3 sm:py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Cancel</button>
+                <button type="button" id="planFormRemove" onclick="confirmPlanForm(true)" class="hidden px-4 py-3 sm:py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-semibold cursor-pointer">Remove from list</button>
+                <button type="button" onclick="confirmPlanForm(false)" class="px-4 py-3 sm:py-2 rounded-xl plan-btn text-xs font-semibold cursor-pointer">Add to To pay list</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Go to top (phones) -->
     <button type="button" id="go-top" class="md:hidden" aria-label="Go to top"><i data-lucide="arrow-up" class="w-5 h-5"></i></button>
 
@@ -1849,7 +1904,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v11.1';
+        const APP_VERSION = 'v11.2';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2317,6 +2372,8 @@
 
         function refreshAll() {
             renderApprovals();
+            renderPlanBadges();
+            if (currentTab === 'payments' && paymentsView === 'plan') renderPayPlan();
             renderDashboard();
             if (currentTab === 'vendors') renderVendorList();
             renderBillsTable();
@@ -2447,6 +2504,7 @@
             if (!isAdmin() && (tabId === 'payments' || tabId === 'settings')) { checkAdminAction(() => switchTab(tabId)); return; }
             currentTab = tabId;
             if (typeof renderLedgerSelBar === 'function') renderLedgerSelBar();
+            if (tabId === 'payments' && paymentsView === 'plan') setTimeout(renderPayPlan, 0);
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.nav-btn').forEach(el => {
                 el.classList.remove('bg-brand-50', 'dark:bg-brand-950/40', 'text-brand-600', 'dark:text-brand-400');
@@ -3457,7 +3515,7 @@
                 return;
             }
             const existingIdx = dbState.bills.findIndex(b => b.id === id);
-            if (existingIdx >= 0) { record.addedBy = dbState.bills[existingIdx].addedBy; record.editedBy = stamp(); } else record.addedBy = stamp();
+            if (existingIdx >= 0) { record.addedBy = dbState.bills[existingIdx].addedBy; record.editedBy = stamp(); if (dbState.bills[existingIdx].payOn) record.payOn = dbState.bills[existingIdx].payOn; } else record.addedBy = stamp();
             const ok = commit(() => {
                 if (existingIdx >= 0) dbState.bills[existingIdx] = record;
                 else dbState.bills.push(record);
@@ -3967,11 +4025,12 @@
             container.innerHTML = filtered.map(v => {
                 const out = getVendorOutstanding(v.id);
                 const isSelected = v.id === selectedVendorIdForLedger;
+                const planAmt = isAdmin() ? vendorPlanTotal(v.id) : 0;
                 const vendorBrands = [...new Set(dbState.bills.filter(b => b.vendorId === v.id).flatMap(b => b.brands || []))];
                 return `
-                    <div onclick="selectVendorForLedger('${v.id}')" data-vid="${esc(v.id)}" class="vendor-card p-3.5 cursor-pointer transition ${isSelected ? 'vendor-card-selected' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+                    <div onclick="selectVendorForLedger('${v.id}')" data-vid="${esc(v.id)}" class="vendor-card ${planAmt > 0 ? 'vendor-plan' : ''} p-3.5 cursor-pointer transition ${isSelected ? 'vendor-card-selected' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
                         <div class="flex items-center justify-between gap-2">
-                            <h4 class="font-bold text-xs text-slate-900 dark:text-white truncate flex items-center gap-1.5">${isSelected ? '<span class="vendor-sel-tick shrink-0 w-4 h-4 rounded-full bg-brand-600 text-white inline-flex items-center justify-center"><i data-lucide="check" class="w-3 h-3"></i></span>' : ''}${esc(v.name)}</h4>
+                            <h4 class="font-bold text-xs text-slate-900 dark:text-white truncate flex items-center gap-1.5">${isSelected ? '<span class="vendor-sel-tick shrink-0 w-4 h-4 rounded-full bg-brand-600 text-white inline-flex items-center justify-center"><i data-lucide="check" class="w-3 h-3"></i></span>' : ''}${esc(v.name)}${planAmt > 0 ? `<span class="plan-pill shrink-0" title="On today's To pay list"><i data-lucide="calendar-check" class="w-3 h-3"></i>Pay today ${formatCurrency(planAmt)}</span>` : ''}</h4>
                             ${isAdmin() ? `<span class="font-bold text-xs shrink-0 ${out > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatCurrency(out)}</span>` : ''}
                         </div>
                         <div class="flex items-center justify-between gap-2 mt-1">
@@ -4149,7 +4208,7 @@
                     <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap" title="${esc(t.branch || '')}">${t.branch ? esc(branchShort(t.branch)) : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.invoice ? '#' + esc(t.invoice).replace(/\//g, '/<wbr>') : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
-                    <td class="p-3 text-slate-900 dark:text-white font-medium">${esc(t.desc)}</td>
+                    <td class="p-3 text-slate-900 dark:text-white font-medium">${esc(t.desc)}${t.billId ? (b => b ? ' ' + planPill(b) : '')(dbState.bills.find(x => x.id === t.billId)) : ''}</td>
                     <td class="p-3 text-right text-slate-900 dark:text-white whitespace-nowrap">${t.debit ? formatCurrency(t.debit) : '-'}</td>
                     <td class="p-3 text-right text-emerald-600 whitespace-nowrap">${t.credit ? formatCurrency(t.credit) : '-'}</td>
                     <td class="p-3 text-right font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</td>
@@ -4206,7 +4265,7 @@
                 <div class="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
                     ${displayTxns.length ? displayTxns.map(t => `
                     <div class="ledger-mrow px-4 py-3 text-xs ${rowTint(t)} ${ledgerSelectMode && t.billId && ledgerSel.has(t.billId) ? 'ledger-sel-row' : ''}">
-                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${ledgerBillCheckbox(t)}${dot(txStatus(t))}${esc(t.desc)}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${ledgerBillCheckbox(t)}${dot(txStatus(t))}${esc(t.desc)}${t.billId ? (b => b ? ' ' + planPill(b) : '')(dbState.bills.find(x => x.id === t.billId)) : ''}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
                         <div class="flex justify-between gap-3 mt-0.5 text-[11px] text-slate-500"><span>${t.date ? formatDateDDMMYYYY(t.date) : '—'}${t.branch ? ' · ' + esc(branchShort(t.branch)) : ''}${t.invoice ? ' · #' + esc(t.invoice) : ''}${t.brands ? ' · ' + esc(t.brands) : ''}</span><span class="whitespace-nowrap ${t.credit ? 'text-emerald-600' : ''}">${t.debit ? '+' + formatCurrency(t.debit) : '−' + formatCurrency(t.credit)}</span></div>
                         ${t.billId ? `<div class="mt-2 flex justify-end">${ledgerBillActions(t)}</div>` : ''}
                     </div>`).join('') : `<p class="p-6 text-center text-slate-400 text-xs">No transactions in the selected range</p>`}
@@ -4666,7 +4725,7 @@
             });
 
             tbody.innerHTML = rowData.map(r => `
-                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40" data-kind="bill" data-id="${r.b.id}">
+                <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 ${adminView && isPlanned(r.b) ? 'plan-row' : ''}" data-kind="bill" data-id="${r.b.id}">
                     <td class="p-3.5 font-semibold text-slate-900 dark:text-white col-vendor">${esc(r.vendor?.name || 'Unknown')}${r.b.notes || r.cnHtml ? `<div class="text-[10px] text-slate-400 font-normal mt-0.5">${esc(r.b.notes || '')} ${r.cnHtml}</div>` : ''}<div class="font-normal">${addedByHtml(r.b)}</div></td>
                     <td class="p-3.5">${r.b.branch ? `<span class="inline-block px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-[10px] font-semibold">${esc(r.b.branch)}</span>` : '<span class="text-slate-400">-</span>'}</td>
                     <td class="p-3.5 text-slate-600 dark:text-slate-300">#${esc(r.b.billNo).replace(/\//g, '/<wbr>')}</td>
@@ -4678,13 +4737,13 @@
                     <td class="p-3.5 text-right text-slate-900 dark:text-white whitespace-nowrap">${formatCurrency(r.b.amount)}</td>
                     <td class="admin-col p-3.5 text-right font-bold whitespace-nowrap ${r.isPaid ? 'text-emerald-600' : 'text-rose-600'}">${formatCurrency(r.bal)}</td>
                     <td class="p-3.5 text-center">${(r.b.photo || r.b.photoKey) ? `<button onclick="viewAttachment('${r.b.id}')" class="p-1.5 rounded text-brand-600 hover:bg-brand-50 cursor-pointer" title="View attachment"><i data-lucide="paperclip" class="w-4 h-4"></i></button>` : '<span class="text-slate-400">-</span>'}</td>
-                    <td class="p-3.5 text-center">${r.statusPill}</td>
-                    <td class="p-3.5 text-center whitespace-nowrap"><div class="inline-flex items-center space-x-1">${r.payBtn || '<span class="inline-block w-[34px]"></span>'}${r.editBtn}${r.delBtn}</div></td>
+                    <td class="p-3.5 text-center">${r.statusPill}${adminView && isPlanned(r.b) ? `<div class="mt-1">${planPill(r.b)}</div>` : ''}</td>
+                    <td class="p-3.5 text-center whitespace-nowrap"><div class="inline-flex items-center space-x-1">${adminView && !r.isPaid ? `<button onclick="togglePlanToday('${r.b.id}')" class="p-1.5 rounded ${isPlanned(r.b) ? 'text-amber-600 bg-amber-50 dark:bg-amber-950/40' : 'text-slate-400 hover:text-amber-600'} transition cursor-pointer" title="${isPlanned(r.b) ? 'Remove from the To pay list' : 'Add to today\'s To pay list'}"><i data-lucide="${isPlanned(r.b) ? 'calendar-check' : 'calendar-plus'}" class="w-3.5 h-3.5"></i></button>` : ''}${r.payBtn || '<span class="inline-block w-[34px]"></span>'}${r.editBtn}${r.delBtn}</div></td>
                 </tr>
             `).join('');
 
             if (cards) cards.innerHTML = rowData.map(r => `
-                <div class="swipe-card p-4 space-y-2 bg-white dark:bg-slate-900" data-kind="bill" data-id="${r.b.id}">
+                <div class="swipe-card p-4 space-y-2 bg-white dark:bg-slate-900 ${adminView && isPlanned(r.b) ? 'plan-row' : ''}" data-kind="bill" data-id="${r.b.id}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-semibold text-sm text-slate-900 dark:text-white truncate">${esc(r.vendor?.name || 'Unknown')}</p>
@@ -4696,7 +4755,7 @@
                             <p class="font-bold text-sm text-slate-900 dark:text-white">${formatCurrency(r.b.amount)}</p>`}
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1">${r.statusPill} ${r.isPaid ? '' : r.dueStatusHtml} ${r.branchTag}${r.brandTags}</div>
+                    <div class="flex flex-wrap items-center gap-1">${r.statusPill} ${r.isPaid ? '' : r.dueStatusHtml} ${adminView ? planPill(r.b) : ''} ${r.branchTag}${r.brandTags}</div>
                     ${r.b.notes || r.cnHtml ? `<p class="text-[11px] text-slate-500">${esc(r.b.notes || '')} ${r.cnHtml}</p>` : ''}
                     ${addedByHtml(r.b)}
                     <div class="flex items-center gap-2 pt-1">
@@ -6034,6 +6093,272 @@
             }
         }
 
+        /* ---------- To pay: plan bills for a day (bill.payOn = 'YYYY-MM-DD'), highlight them, pay from one page ---------- */
+        let payPlanDate = '';            // day shown on the To pay page ('' = today)
+        let paymentsView = 'made';       // 'made' | 'plan'
+        let planAddOpen = false;
+        const planAddSel = new Set();
+        let bulkPayIds = null;           // bills for the Mark as paid form (null = the ledger selection)
+        function planDay() { return payPlanDate || todayStr(); }
+        function isPlanned(b) { return !!b.payOn && getBillBalance(b) > 0.009; }
+        // Bills to pay on a day; today's list also carries over earlier plans that are still unpaid
+        function plannedFor(day) {
+            const t = todayStr();
+            return dbState.bills.filter(b => isPlanned(b) && (b.payOn === day || (day === t && b.payOn < t)));
+        }
+        function planLabel(d) {
+            const t = todayStr();
+            if (d === t) return 'Pay today';
+            if (d === drpISO(new Date(drpDate(t).getTime() + 86400000))) return 'Pay tomorrow';
+            if (d < t) return 'Planned ' + drpDate(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+            return 'Pay ' + drpDate(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+        }
+        function planPill(b) {
+            if (!isAdmin() || !isPlanned(b)) return '';
+            const late = b.payOn < todayStr();
+            return `<span class="plan-pill ${late ? 'plan-pill-late' : ''}" title="On the To pay list"><i data-lucide="calendar-check" class="w-3 h-3"></i>${esc(planLabel(b.payOn))}</span>`;
+        }
+        function setPayOn(ids, day) {
+            const set = new Set(ids);
+            if (!set.size) return false;
+            const ok = commit(() => {
+                dbState.bills = dbState.bills.map(b => {
+                    if (!set.has(b.id)) return b;
+                    const n = Object.assign({}, b);
+                    if (day) n.payOn = day; else delete n.payOn;
+                    return n;
+                });
+            });
+            if (ok) refreshAll();
+            return ok;
+        }
+        function togglePlanToday(id) {
+            checkAdminAction(() => {
+                const b = dbState.bills.find(x => x.id === id);
+                if (!b) return;
+                if (isPlanned(b)) { setPayOn([id], ''); showToast(`#${b.billNo} removed from the To pay list`); }
+                else { setPayOn([id], todayStr()); showToast(`#${b.billNo} added to today's To pay list`, 'success', { label: 'Open', fn: () => openPayPlan(todayStr()) }); }
+            });
+        }
+
+        // Ledger selection → "Plan" form
+        let planFormIds = [];
+        function openPlanForm(ids) {
+            checkAdminAction(() => {
+                planFormIds = (ids || [...ledgerSel]).filter(id => { const b = dbState.bills.find(x => x.id === id); return b && getBillBalance(b) > 0.009; });
+                if (!planFormIds.length) { showToast('Pick unpaid bills to plan', 'error'); return; }
+                const bills = planFormIds.map(id => dbState.bills.find(b => b.id === id));
+                const total = money(bills.reduce((s, b) => s + getBillBalance(b), 0));
+                const planned = bills.filter(isPlanned).length;
+                document.getElementById('planFormTitle').innerText = `Plan ${bills.length} bill${bills.length === 1 ? '' : 's'} for payment`;
+                document.getElementById('planFormInfo').innerHTML = `Unpaid balance <b class="text-slate-900 dark:text-white">${formatCurrency(total)}</b>${planned ? ` · ${planned} already on a list (will be moved)` : ''}`;
+                document.getElementById('planFormDate').value = todayStr();
+                document.getElementById('planFormRemove').classList.toggle('hidden', !planned);
+                paintPlanFormChips();
+                openModal('planModal');
+            });
+        }
+        function paintPlanFormChips() {
+            const v = document.getElementById('planFormDate').value;
+            const t = todayStr(), tm = drpISO(new Date(drpDate(t).getTime() + 86400000));
+            document.querySelectorAll('#planModal [data-day]').forEach(b => {
+                const d = b.dataset.day === 'today' ? t : tm;
+                b.classList.toggle('plan-chip-on', v === d);
+            });
+        }
+        function planFormQuick(which) {
+            const t = todayStr();
+            document.getElementById('planFormDate').value = which === 'today' ? t : drpISO(new Date(drpDate(t).getTime() + 86400000));
+            paintPlanFormChips();
+        }
+        function confirmPlanForm(remove) {
+            const day = remove ? '' : (document.getElementById('planFormDate').value || todayStr());
+            if (!setPayOn(planFormIds, day)) return;
+            closeModal('planModal');
+            showToast(remove ? `${planFormIds.length} bill(s) removed from the To pay list` : `${planFormIds.length} bill(s) added to the To pay list for ${planLabel(day).replace(/^Pay /, '')}`, 'success', remove ? undefined : { label: 'Open', fn: () => openPayPlan(day) });
+            ledgerSel.clear();
+            if (typeof renderVendorLedger === 'function') renderVendorLedger();
+        }
+
+        // Payments section: "Payments made" | "To pay"
+        function setPaymentsView(v) {
+            paymentsView = v === 'plan' ? 'plan' : 'made';
+            document.getElementById('payments-made-view')?.classList.toggle('hidden', paymentsView !== 'made');
+            document.getElementById('payments-plan-view')?.classList.toggle('hidden', paymentsView !== 'plan');
+            ['made', 'plan'].forEach(k => document.getElementById('pay-view-' + k)?.classList.toggle('pay-view-on', k === paymentsView));
+            if (paymentsView === 'plan') renderPayPlan();
+        }
+        function openPayPlan(day) {
+            payPlanDate = day && day !== todayStr() ? day : '';
+            switchTab('payments');
+            setPaymentsView('plan');
+        }
+        function payPlanShift(n) { payPlanDate = drpISO(new Date(drpDate(planDay()).getTime() + n * 86400000)); if (payPlanDate === todayStr()) payPlanDate = ''; planAddSel.clear(); renderPayPlan(); }
+        function payPlanSetDate(v) { payPlanDate = v && v !== todayStr() ? v : ''; planAddSel.clear(); renderPayPlan(); }
+        function togglePlanAdd(on) { planAddOpen = on === undefined ? !planAddOpen : !!on; planAddSel.clear(); renderPayPlan(); }
+        function togglePlanAddSel(id, on) { if (on) planAddSel.add(id); else planAddSel.delete(id); renderPlanAddFoot(); }
+        function confirmPlanAdd() {
+            if (!planAddSel.size) return;
+            const n = planAddSel.size;
+            if (!setPayOn([...planAddSel], planDay())) return;
+            planAddSel.clear(); planAddOpen = false;
+            showToast(`${n} bill${n === 1 ? '' : 's'} added`);
+            renderPayPlan();
+        }
+        function payPlanVendor(vendorId) {
+            const ids = plannedFor(planDay()).filter(b => b.vendorId === vendorId).map(b => b.id);
+            openBulkPay(ids);
+        }
+        function payPlanAll() { openBulkPay(plannedFor(planDay()).map(b => b.id)); }
+        function renderPlanAddFoot() {
+            const el = document.getElementById('plan-add-foot');
+            if (!el) return;
+            const bills = [...planAddSel].map(id => dbState.bills.find(b => b.id === id)).filter(Boolean);
+            const total = money(bills.reduce((s, b) => s + getBillBalance(b), 0));
+            el.innerHTML = `<span class="text-xs text-slate-500">${bills.length ? `${bills.length} selected · <b class="text-slate-900 dark:text-white">${formatCurrency(total)}</b>` : 'Tick bills to add'}</span>
+                <button type="button" onclick="confirmPlanAdd()" ${bills.length ? '' : 'disabled'} class="px-3 py-1.5 rounded-xl plan-btn disabled:opacity-40 text-xs font-semibold cursor-pointer">Add to list</button>`;
+        }
+        function renderPayPlan() {
+            const box = document.getElementById('payments-plan-view');
+            if (!box || !isAdmin()) return;
+            const day = planDay(), t = todayStr();
+            const bills = plannedFor(day).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+            const total = money(bills.reduce((s, b) => s + getBillBalance(b), 0));
+            const groups = new Map();
+            bills.forEach(b => { if (!groups.has(b.vendorId)) groups.set(b.vendorId, []); groups.get(b.vendorId).push(b); });
+            const vendorsSorted = [...groups.keys()].sort((a, b) => (dbState.vendors.find(v => v.id === a)?.name || '').localeCompare(dbState.vendors.find(v => v.id === b)?.name || ''));
+            const dayName = drpDate(day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const carried = day === t ? bills.filter(b => b.payOn < t).length : 0;
+            const byBranch = new Map();
+            bills.forEach(b => { const k = b.branch ? branchShort(b.branch) : 'No branch'; byBranch.set(k, (byBranch.get(k) || 0) + getBillBalance(b)); });
+
+            const groupHtml = vendorsSorted.map(vid => {
+                const v = dbState.vendors.find(x => x.id === vid);
+                const list = groups.get(vid);
+                const sub = money(list.reduce((s, b) => s + getBillBalance(b), 0));
+                return `
+                <div class="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-slate-900 overflow-hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-amber-50/70 dark:bg-amber-950/20 border-b border-amber-100 dark:border-amber-900/40">
+                        <div class="min-w-0">
+                            <button type="button" onclick="switchTab('vendors'); selectVendorForLedger('${vid}')" class="font-bold text-sm text-slate-900 dark:text-white hover:text-brand-600 cursor-pointer text-left">${esc(v ? v.name : 'Unknown vendor')}</button>
+                            <p class="text-[11px] text-slate-500">${list.length} bill${list.length === 1 ? '' : 's'}${v && v.phone ? ' · ' + esc(v.phone) : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-base font-bold text-rose-600">${formatCurrency(sub)}</span>
+                            <button type="button" onclick="payPlanVendor('${vid}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>Pay ${list.length > 1 ? 'all' : ''}</button>
+                        </div>
+                    </div>
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                        ${list.map(b => `
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-2.5 text-xs">
+                            <div class="min-w-0 flex-1">
+                                <span class="font-semibold text-slate-900 dark:text-white">#${esc(b.billNo)}</span>
+                                <span class="text-slate-500"> · ${formatDateDDMMYYYY(b.billDate)}${b.branch ? ' · ' + esc(branchShort(b.branch)) : ''}${(b.brands || []).length ? ' · ' + esc(b.brands.join(', ')) : ''}</span>
+                                <div class="mt-1 flex flex-wrap items-center gap-1.5">${dueBadge(b, getBillBalance(b)) || ''}${b.payOn < t ? planPill(b) : ''}<span class="text-[11px] text-slate-400">Due ${formatDateDDMMYYYY(b.dueDate)}${getBillBalance(b) < Number(b.amount) ? ` · bill ${formatCurrency(b.amount)}` : ''}</span></div>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-slate-900 dark:text-white mr-1">${formatCurrency(getBillBalance(b))}</span>
+                                <button type="button" onclick="openPayForBill('${b.id}')" class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-950/40 text-brand-600 font-semibold cursor-pointer">Pay</button>
+                                <button type="button" onclick="setPayOn(['${b.id}'], ''); showToast('Removed from the list')" title="Remove from the list" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+
+            // Bills that can be added: unpaid and not yet on this day's list, most urgent first
+            let addHtml = '';
+            if (planAddOpen) {
+                const q = (document.getElementById('plan-add-search')?.value || '').toLowerCase().trim();
+                const onList = new Set(bills.map(b => b.id));
+                const cands = dbState.bills.filter(b => getBillBalance(b) > 0.009 && !onList.has(b.id))
+                    .filter(b => { if (!q) return true; const v = dbState.vendors.find(x => x.id === b.vendorId); return [v?.name, b.billNo, b.branch, (b.brands || []).join(' ')].join(' ').toLowerCase().includes(q); })
+                    .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+                const dueBy = cands.filter(b => b.dueDate && b.dueDate <= day);
+                const later = cands.filter(b => !(b.dueDate && b.dueDate <= day));
+                const row = b => { const v = dbState.vendors.find(x => x.id === b.vendorId); return `
+                    <label class="flex items-center gap-3 px-3 py-2 text-xs cursor-pointer hover:bg-amber-50/60 dark:hover:bg-amber-950/20">
+                        <input type="checkbox" class="ledger-chk" ${planAddSel.has(b.id) ? 'checked' : ''} onchange="togglePlanAddSel('${b.id}', this.checked)">
+                        <span class="min-w-0 flex-1"><span class="font-semibold text-slate-900 dark:text-white">${esc(v ? v.name : '')}</span> <span class="text-slate-500">#${esc(b.billNo)}${b.branch ? ' · ' + esc(branchShort(b.branch)) : ''} · Due ${formatDateDDMMYYYY(b.dueDate)}</span>
+                            ${b.payOn ? `<span class="ml-1">${planPill(b)}</span>` : ''}</span>
+                        <span class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${formatCurrency(getBillBalance(b))}</span>
+                    </label>`; };
+                addHtml = `
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                    <div class="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                        <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 search-icon-strong absolute left-3 top-2.5"></i>
+                        <input type="search" id="plan-add-search" value="${esc(q)}" oninput="renderPayPlan(); const e=document.getElementById('plan-add-search'); e.focus(); e.setSelectionRange(e.value.length, e.value.length);" placeholder="Search vendor, bill no, branch, brand..." class="search-strong w-full pl-9 pr-3 py-2 rounded-xl text-xs"></div>
+                        <button type="button" onclick="togglePlanAdd(false)" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Close</button>
+                    </div>
+                    <div class="max-h-[340px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                        ${dueBy.length ? `<p class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-rose-600 bg-rose-50/60 dark:bg-rose-950/20">Due on or before this day (${dueBy.length})</p>${dueBy.map(row).join('')}` : ''}
+                        ${later.length ? `<p class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400 bg-slate-50 dark:bg-slate-800/40">Due later (${later.length})</p>${later.map(row).join('')}` : ''}
+                        ${cands.length ? '' : '<p class="p-4 text-center text-xs text-slate-400">No unpaid bills to add</p>'}
+                    </div>
+                    <div id="plan-add-foot" class="flex items-center justify-between gap-3 px-3 py-2.5 border-t border-slate-100 dark:border-slate-800"></div>
+                </div>`;
+            }
+
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="payPlanShift(-1)" class="drp-arrow" aria-label="Previous day"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                    <label class="drp-btn inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${day !== t ? 'drp-on' : ''}"><i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        <input type="date" value="${day}" onchange="payPlanSetDate(this.value)" class="bg-transparent border-none text-xs font-semibold focus:outline-none cursor-pointer"></label>
+                    <button type="button" onclick="payPlanShift(1)" class="drp-arrow" aria-label="Next day"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                    ${day !== t ? `<button type="button" onclick="payPlanSetDate('')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 cursor-pointer">Today</button>` : ''}
+                    <span class="text-xs text-slate-500 font-medium">${esc(dayName)}</span>
+                    <button type="button" onclick="togglePlanAdd()" class="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl ${planAddOpen ? 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200' : 'plan-btn'} text-xs font-semibold cursor-pointer"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add bills</button>
+                </div>
+
+                <div class="rounded-2xl p-4 plan-hero shadow-sm">
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                            <p class="text-[11px] font-semibold uppercase tracking-wider opacity-90">${day === t ? 'To pay today' : 'To pay on ' + esc(drpFmt(day))}</p>
+                            <p class="text-3xl font-extrabold leading-tight">${formatCurrency(total)}</p>
+                            <p class="text-xs opacity-90">${bills.length} bill${bills.length === 1 ? '' : 's'} · ${groups.size} vendor${groups.size === 1 ? '' : 's'}${carried ? ` · ${carried} carried over from earlier days` : ''}</p>
+                        </div>
+                        ${bills.length ? `<button type="button" onclick="payPlanAll()" class="px-4 py-2 rounded-xl bg-white text-orange-600 text-xs font-bold shadow cursor-pointer inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i>Mark all as paid</button>` : ''}
+                    </div>
+                    ${byBranch.size > 1 ? `<div class="mt-3 flex flex-wrap gap-2">${[...byBranch].map(([k, a]) => `<span class="px-2.5 py-1 rounded-lg bg-white/20 text-[11px] font-semibold">${esc(k)}: ${formatCurrency(money(a))}</span>`).join('')}</div>` : ''}
+                </div>
+
+                ${addHtml}
+
+                ${groupHtml || `<div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-2">
+                    <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Nothing planned for this day</p>
+                    <p class="text-xs text-slate-500">Tap <b>Add bills</b>, or tick bills in a vendor's ledger (Select bills → Plan), or tap the calendar button on a bill in Bill Entry.</p>
+                </div>`}`;
+            renderPlanAddFoot();
+            refreshIcons();
+        }
+        // Badge on the Payments menu, banner on the Dashboard
+        function renderPlanBadges() {
+            const n = isAdmin() ? plannedFor(todayStr()).length : 0;
+            document.querySelectorAll('#nav-payments, .mnav-btn[data-tab="payments"]').forEach(btn => {
+                let b = btn.querySelector('.plan-badge');
+                if (!n) { if (b) b.remove(); return; }
+                if (!b) { b = document.createElement('span'); b.className = 'plan-badge'; btn.appendChild(b); }
+                b.textContent = n; b.title = n + ' bills to pay today';
+            });
+            const dash = document.getElementById('dash-payplan');
+            if (dash) {
+                const bills = n ? plannedFor(todayStr()) : [];
+                const total = money(bills.reduce((s, b) => s + getBillBalance(b), 0));
+                const vendors = new Set(bills.map(b => b.vendorId)).size;
+                dash.classList.toggle('hidden', !n);
+                dash.innerHTML = n ? `
+                    <button type="button" onclick="openPayPlan()" class="w-full flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 plan-hero text-left shadow-sm cursor-pointer">
+                        <span class="w-9 h-9 rounded-xl bg-white/20 inline-flex items-center justify-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></span>
+                        <span class="flex-1 min-w-[160px]"><span class="block text-[11px] font-semibold uppercase tracking-wider opacity-90">To pay today</span><span class="text-lg font-extrabold">${formatCurrency(total)}</span> <span class="text-xs opacity-90">· ${n} bill${n === 1 ? '' : 's'} · ${vendors} vendor${vendors === 1 ? '' : 's'}</span></span>
+                        <span class="px-3 py-1.5 rounded-xl bg-white text-orange-600 text-xs font-bold">Open list</span>
+                    </button>` : '';
+            }
+        }
+        function vendorPlanTotal(vendorId) {
+            const t = todayStr();
+            return money(dbState.bills.filter(b => b.vendorId === vendorId && isPlanned(b) && b.payOn <= t).reduce((s, b) => s + getBillBalance(b), 0));
+        }
+
         /* ---------- Ledger: select bills → total, mark as paid, delete ---------- */
         let ledgerSelectMode = false;
         const ledgerSel = new Set();
@@ -6093,6 +6418,7 @@
                     </div>
                     <div class="flex items-center gap-2 mt-2.5">
                         <button type="button" onclick="openBulkPay()" ${unpaid > 0 ? '' : 'disabled'} class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer"><i data-lucide="check-circle-2" class="w-4 h-4"></i>Mark as paid</button>
+                        <button type="button" onclick="openPlanForm()" ${unpaid > 0 ? '' : 'disabled'} class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl plan-btn disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer"><i data-lucide="calendar-plus" class="w-4 h-4"></i>Plan</button>
                         <button type="button" onclick="bulkDeleteBills()" ${n ? '' : 'disabled'} class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i>Delete</button>
                         <button type="button" onclick="toggleLedgerSelectMode(false)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer">Done</button>
                     </div>
@@ -6100,12 +6426,14 @@
             refreshIcons();
         }
         // Mark as paid: one payment per bill for its full balance, all in one group
-        function openBulkPay() {
+        function bulkBills() { return (bulkPayIds || [...ledgerSel]).map(id => dbState.bills.find(b => b.id === id)).filter(Boolean); }
+        function openBulkPay(ids) {
             checkAdminAction(() => {
-                const bills = ledgerSelectedBills().filter(b => getBillBalance(b) > 0.009);
+                bulkPayIds = Array.isArray(ids) ? ids : null;
+                const bills = bulkBills().filter(b => getBillBalance(b) > 0.009);
                 if (!bills.length) { showToast('The selected bills are already paid', 'error'); return; }
                 const total = money(bills.reduce((s, b) => s + getBillBalance(b), 0));
-                const skipped = ledgerSel.size - bills.length;
+                const skipped = (bulkPayIds || [...ledgerSel]).length - bills.length;
                 document.getElementById('bulkPayTitle').innerText = `Mark ${bills.length} bill${bills.length === 1 ? '' : 's'} as paid`;
                 document.getElementById('bulkPayList').innerHTML = bills.map(b => `<div class="flex justify-between gap-3"><span class="text-slate-500 truncate">#${esc(b.billNo)} · ${formatDateDDMMYYYY(b.billDate)}${b.branch ? ' · ' + esc(branchShort(b.branch)) : ''}</span><span class="font-semibold text-slate-900 dark:text-white whitespace-nowrap">${formatCurrency(getBillBalance(b))}</span></div>`).join('')
                     + `<div class="flex justify-between gap-3 pt-1.5 mt-1 border-t border-slate-200 dark:border-slate-700"><span class="font-bold">Total to pay</span><span class="font-bold text-emerald-600">${formatCurrency(total)}</span></div>`
@@ -6121,7 +6449,7 @@
             });
         }
         function confirmBulkPay() {
-            const bills = ledgerSelectedBills().filter(b => getBillBalance(b) > 0.009);
+            const bills = bulkBills().filter(b => getBillBalance(b) > 0.009);
             if (!bills.length) { closeModal('bulkPayModal'); return; }
             const date = document.getElementById('bulkPayDate').value || todayStr();
             const mode = document.getElementById('bulkPayMode').value;
