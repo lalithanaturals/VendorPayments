@@ -698,7 +698,7 @@
                     <div id="bills-approvals" class="hidden"></div>
 
                     <!-- Sectional Tabs: All, Paid, Unpaid -->
-                    <div class="flex items-center space-x-6 border-b border-slate-200 dark:border-slate-800">
+                    <div class="admin-only flex items-center space-x-6 border-b border-slate-200 dark:border-slate-800">
                         <button onclick="setBillTab('all')" id="bill-tab-all" class="pb-3 text-xs font-bold text-brand-600 dark:text-brand-400 border-b-2 border-brand-600 transition cursor-pointer">All</button>
                         <button onclick="setBillTab('paid')" id="bill-tab-paid" class="pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">Paid</button>
                         <button onclick="setBillTab('unpaid')" id="bill-tab-unpaid" class="pb-3 text-xs font-semibold text-slate-500 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">Unpaid</button>
@@ -724,7 +724,7 @@
                                 <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Branch</label>
                                 <select id="bill-branch-filter" onchange="setBranch(this.value)" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer"></select>
                             </div>
-                            <div>
+                            <div class="admin-only">
                                 <label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-0.5">Due Date</label>
                                 <select id="filter-duedate" onchange="toggleCustomDateRange()" class="w-full px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white cursor-pointer">
                                     <option value="all">All Due Dates</option>
@@ -782,12 +782,12 @@
                                         <th data-sort="brands" onclick="sortBillsBy('brands')" title="Sort by Brands" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Brands&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
                                         <th data-sort="billDate" onclick="sortBillsBy('billDate')" title="Sort by Bill Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Bill Date&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
                                         <th data-sort="received" onclick="sortBillsBy('received')" title="Sort by Received" class="col-received p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Received&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
-                                        <th data-sort="dueDate" onclick="sortBillsBy('dueDate')" title="Sort by Due Date" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Due Date&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
-                                        <th data-sort="dueStatus" onclick="sortBillsBy('dueStatus')" title="Sort by Due Status" class="p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Due Status&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="dueDate" onclick="sortBillsBy('dueDate')" title="Sort by Due Date" class="admin-col p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Due Date&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="dueStatus" onclick="sortBillsBy('dueStatus')" title="Sort by Due Status" class="admin-col p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Due Status&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
                                         <th data-sort="amount" onclick="sortBillsBy('amount')" title="Sort by Amount" class="text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Amount&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
                                         <th data-sort="balance" onclick="sortBillsBy('balance')" title="Sort by Balance" class="admin-col text-right p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Balance&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
                                         <th data-sort="file" onclick="sortBillsBy('file')" title="Sort by File" class="text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>File&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
-                                        <th data-sort="status" onclick="sortBillsBy('status')" title="Sort by Status" class="text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Status&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
+                                        <th data-sort="status" onclick="sortBillsBy('status')" title="Sort by Status" class="admin-col text-center p-3.5 cursor-pointer select-none hover:text-slate-700 dark:hover:text-slate-200"><span>Status&nbsp;<span class="sort-arrow text-slate-300">↕</span></span></th>
                                         <th class="p-3.5 text-center">Actions</th>
                                     </tr>
                                 </thead>
@@ -1904,7 +1904,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v11.2';
+        const APP_VERSION = 'v11.3';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -4035,7 +4035,7 @@
                         </div>
                         <div class="flex items-center justify-between gap-2 mt-1">
                             <p class="text-[11px] text-slate-400 truncate">${esc(v.phone || 'No phone')} | GST: ${esc(v.gstin || 'N/A')}</p>
-                            ${v.phone ? `<span class="flex gap-1 shrink-0">
+                            ${v.phone && isAdmin() ? `<span class="flex gap-1 shrink-0">
                                 <a href="tel:${esc(v.phone.replace(/[^0-9+]/g, ''))}" onclick="event.stopPropagation()" title="Call" class="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300"><i data-lucide="phone" class="w-4 h-4"></i></a>
                                 <a href="https://wa.me/${esc(waNumber(v.phone))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="WhatsApp" class="h-9 w-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-600"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
                             </span>` : ''}
@@ -4603,7 +4603,7 @@
         function renderBillTotals(list, adminView) {
             const box = document.getElementById('bills-totals');
             if (!box) return;
-            if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            if (!list.length || !adminView) { box.classList.add('hidden'); box.innerHTML = ''; return; }
             const groups = new Map();
             list.forEach(b => {
                 const k = b.branch || '';
@@ -4732,12 +4732,12 @@
                     <td class="p-3.5">${r.brandTags || '<span class="text-slate-400">-</span>'}</td>
                     <td class="p-3.5 text-slate-500 whitespace-nowrap">${friendlyDate(r.b.billDate)}</td>
                     <td class="p-3.5 text-slate-500 whitespace-nowrap col-received">${friendlyDate(r.b.receivedDate)}</td>
-                    <td class="p-3.5 font-medium text-amber-600 dark:text-amber-400 whitespace-nowrap">${friendlyDate(r.b.dueDate)}</td>
-                    <td class="p-3.5 whitespace-nowrap">${r.dueStatusHtml}</td>
+                    <td class="admin-col p-3.5 font-medium text-amber-600 dark:text-amber-400 whitespace-nowrap">${friendlyDate(r.b.dueDate)}</td>
+                    <td class="admin-col p-3.5 whitespace-nowrap">${r.dueStatusHtml}</td>
                     <td class="p-3.5 text-right text-slate-900 dark:text-white whitespace-nowrap">${formatCurrency(r.b.amount)}</td>
                     <td class="admin-col p-3.5 text-right font-bold whitespace-nowrap ${r.isPaid ? 'text-emerald-600' : 'text-rose-600'}">${formatCurrency(r.bal)}</td>
                     <td class="p-3.5 text-center">${(r.b.photo || r.b.photoKey) ? `<button onclick="viewAttachment('${r.b.id}')" class="p-1.5 rounded text-brand-600 hover:bg-brand-50 cursor-pointer" title="View attachment"><i data-lucide="paperclip" class="w-4 h-4"></i></button>` : '<span class="text-slate-400">-</span>'}</td>
-                    <td class="p-3.5 text-center">${r.statusPill}${adminView && isPlanned(r.b) ? `<div class="mt-1">${planPill(r.b)}</div>` : ''}</td>
+                    <td class="admin-col p-3.5 text-center">${r.statusPill}${adminView && isPlanned(r.b) ? `<div class="mt-1">${planPill(r.b)}</div>` : ''}</td>
                     <td class="p-3.5 text-center whitespace-nowrap"><div class="inline-flex items-center space-x-1">${adminView && !r.isPaid ? `<button onclick="togglePlanToday('${r.b.id}')" class="p-1.5 rounded ${isPlanned(r.b) ? 'text-amber-600 bg-amber-50 dark:bg-amber-950/40' : 'text-slate-400 hover:text-amber-600'} transition cursor-pointer" title="${isPlanned(r.b) ? 'Remove from the To pay list' : 'Add to today\'s To pay list'}"><i data-lucide="${isPlanned(r.b) ? 'calendar-check' : 'calendar-plus'}" class="w-3.5 h-3.5"></i></button>` : ''}${r.payBtn || '<span class="inline-block w-[34px]"></span>'}${r.editBtn}${r.delBtn}</div></td>
                 </tr>
             `).join('');
@@ -4747,7 +4747,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-semibold text-sm text-slate-900 dark:text-white truncate">${esc(r.vendor?.name || 'Unknown')}</p>
-                            <p class="text-[11px] text-slate-400">#${esc(r.b.billNo)} · Bill ${friendlyDate(r.b.billDate)} · Due ${friendlyDate(r.b.dueDate)}</p>
+                            <p class="text-[11px] text-slate-400">#${esc(r.b.billNo)} · Bill ${friendlyDate(r.b.billDate)}${adminView ? ' · Due ' + friendlyDate(r.b.dueDate) : ''}</p>
                         </div>
                         <div class="text-right shrink-0">${adminView ? `
                             <p class="font-bold text-sm ${r.isPaid ? 'text-emerald-600' : 'text-rose-600'}">${formatCurrency(r.bal)}</p>
@@ -4755,7 +4755,7 @@
                             <p class="font-bold text-sm text-slate-900 dark:text-white">${formatCurrency(r.b.amount)}</p>`}
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1">${r.statusPill} ${r.isPaid ? '' : r.dueStatusHtml} ${adminView ? planPill(r.b) : ''} ${r.branchTag}${r.brandTags}</div>
+                    <div class="flex flex-wrap items-center gap-1">${adminView ? `${r.statusPill} ${r.isPaid ? '' : r.dueStatusHtml} ${planPill(r.b)} ` : ''}${r.branchTag}${r.brandTags}</div>
                     ${r.b.notes || r.cnHtml ? `<p class="text-[11px] text-slate-500">${esc(r.b.notes || '')} ${r.cnHtml}</p>` : ''}
                     ${addedByHtml(r.b)}
                     <div class="flex items-center gap-2 pt-1">
@@ -5957,6 +5957,7 @@
             const dl = document.getElementById('device-label');
             if (dl) dl.innerText = (appSettings.deviceName ? appSettings.deviceName + ' · ' : '') + ({ admin: 'Admin phone', manager: 'Manager phone', shared: 'Shared phone' }[appSettings.deviceRole] || '');
             if (!admin) {
+                currentBillTab = 'all';
                 if (['payments', 'settings'].includes(currentTab)) { switchTab('dashboard'); return; }
             }
             renderVendorList();
@@ -5981,6 +5982,7 @@
 
         // Manager: the vendor's bills with the same filters (branch, brand, paid/unpaid, dates) and sortable columns as Admin
         function managerVendorCard(vendor) {
+            ledgerStatus = 'all';
             const brands = vendorBrands(vendor.id);
             if (ledgerBrand !== 'all' && !brands.includes(ledgerBrand)) ledgerBrand = 'all';
             const branches = vendorBranchList(vendor.id);
@@ -6013,22 +6015,17 @@
                             <select id="ledger-brand" onchange="setLedgerBrand(this.value)" class="bg-transparent border-none text-slate-900 dark:text-white text-[11px] font-semibold focus:outline-none cursor-pointer max-w-[160px]">
                                 <option value="all">All brands</option>${brands.map(x => `<option value="${esc(x)}" ${x === ledgerBrand ? 'selected' : ''}>${esc(x)}</option>`).join('')}
                             </select></label>` : ''}
-                        <div class="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-[11px] font-semibold" role="group" aria-label="Bill status">
-                            ${[['all', 'All', ''], ['paid', 'Paid', 'bg-emerald-500'], ['unpaid', 'Unpaid', 'bg-rose-500']].map(([v, l, c]) => `<button type="button" onclick="setLedgerStatus('${v}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg cursor-pointer ${ledgerStatus === v ? (v === 'paid' ? 'bg-emerald-600 text-white' : v === 'unpaid' ? 'bg-rose-600 text-white' : 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm') : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'}">${c ? `<span class="w-2 h-2 rounded-full ${ledgerStatus === v ? 'bg-white' : c}"></span>` : ''}${l}</button>`).join('')}
-                        </div>
                         ${drpButton('ledgerDateBtn', ledgerFromDate, ledgerToDate)}
                         ${ledgerBranch !== 'all' || ledgerBrand !== 'all' || ledgerStatus !== 'all' || ledgerFromDate || ledgerToDate ? `<button type="button" onclick="clearLedgerFilters()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-rose-600 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i>Clear filters</button>` : ''}
                         <button onclick="openBillForVendor('${vendor.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"><i data-lucide="file-plus" class="w-3.5 h-3.5"></i>Record New Bill</button>
-                        ${vendor.phone ? `<a href="tel:${esc(vendor.phone.replace(/[^0-9+]/g, ''))}" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold inline-flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5"></i>Call</a>` : ''}
                         <button onclick="editVendor('${vendor.id}')" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"><i data-lucide="lock" class="w-3.5 h-3.5"></i>Edit vendor</button>
                     </div>
                     <p class="text-[11px] font-semibold text-slate-500">${bills.length} bill${bills.length === 1 ? '' : 's'}${byBrand || ledgerFromDate || ledgerToDate ? ' match the filters' : ''} · ${formatCurrency(total)} billed</p>
                 </div>
                 <div class="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
-                    ${bills.map(b => `<div class="px-4 py-3 text-xs ledger-${st(b)}">
-                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${dotHtml(b)}#${esc(b.billNo)}</span><span class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${formatCurrency(b.amount)}</span></div>
-                        <div class="mt-0.5 text-[11px] text-slate-500">${formatDateDDMMYYYY(b.billDate)}${b.branch ? ' · ' + esc(branchShort(b.branch)) : ''}${(b.brands || []).length ? ' · ' + esc(b.brands.join(', ')) : ''} · Due ${formatDateDDMMYYYY(b.dueDate)}</div>
-                        <div class="mt-1.5">${pill(b)}</div>
+                    ${bills.map(b => `<div class="px-4 py-3 text-xs">
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">#${esc(b.billNo)}</span><span class="font-bold text-slate-900 dark:text-white whitespace-nowrap">${formatCurrency(b.amount)}</span></div>
+                        <div class="mt-0.5 text-[11px] text-slate-500">${formatDateDDMMYYYY(b.billDate)}${b.branch ? ' · ' + esc(branchShort(b.branch)) : ''}${(b.brands || []).length ? ' · ' + esc(b.brands.join(', ')) : ''}</div>
                     </div>`).join('') || '<p class="p-6 text-center text-xs text-slate-400">No bills match the filters</p>'}
                 </div>
                 <div class="hidden sm:block">
@@ -6039,21 +6036,17 @@
                                 <th class="p-3">Branch</th>
                                 <th class="p-3 whitespace-nowrap">Invoice No.</th>
                                 <th class="p-3">Brands</th>
-                                <th class="p-3 whitespace-nowrap">Due Date</th>
                                 <th class="p-3 text-right">Amount</th>
-                                <th class="p-3 text-center">Status</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            ${bills.map(b => `<tr class="ledger-${st(b)}">
-                                <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(b.billDate || '')}">${dotHtml(b)}${formatDateDDMMYYYY(b.billDate)}</td>
+                            ${bills.map(b => `<tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                                <td class="p-3 text-slate-500 whitespace-nowrap" data-v="${esc(b.billDate || '')}">${formatDateDDMMYYYY(b.billDate)}</td>
                                 <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap" title="${esc(b.branch || '')}">${b.branch ? esc(branchShort(b.branch)) : '-'}</td>
                                 <td class="p-3 text-slate-600 dark:text-slate-300">#${esc(b.billNo).replace(/\//g, '/<wbr>')}</td>
                                 <td class="p-3 text-slate-600 dark:text-slate-300">${esc((b.brands || []).join(', ') || '-')}</td>
-                                <td class="p-3 text-amber-600 dark:text-amber-400 whitespace-nowrap" data-v="${esc(b.dueDate || '')}">${formatDateDDMMYYYY(b.dueDate)}</td>
                                 <td class="p-3 text-right font-semibold text-slate-900 dark:text-white whitespace-nowrap" data-v="${Number(b.amount) || 0}">${formatCurrency(b.amount)}</td>
-                                <td class="p-3 text-center" data-v="${st(b) === 'paid' ? 1 : 0}">${pill(b)}</td>
-                            </tr>`).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">No bills match the filters</td></tr>'}
+                            </tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-slate-400">No bills match the filters</td></tr>'}
                         </tbody>
                     </table>
                 </div>`;
