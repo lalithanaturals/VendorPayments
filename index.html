@@ -1139,6 +1139,13 @@
                                 </select>
                                 <p class="text-[11px] text-slate-400 mt-1">Admin goes back to Manager and staff are signed out. Only on Manager and Shared phones – a phone set to Admin never auto-locks.</p>
                             </div>
+                            <label class="flex items-center justify-between gap-3 cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-3">
+                                <span>
+                                    <span class="block text-xs font-semibold text-slate-900 dark:text-white">Email OTP for manager sign-in</span>
+                                    <span class="block text-[11px] text-slate-400">After their PIN, a 6-digit code is emailed to kanthirava.b@gmail.com every time a manager signs in. They ask you for it. Applies on all phones.</span>
+                                </span>
+                                <input type="checkbox" id="set-mgr-otp" onchange="setManagerOtp(this.checked)" class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500 shrink-0">
+                            </label>
                         </div>
                     </details>
 
@@ -1741,6 +1748,18 @@
             <select id="staffSelect" class="w-full px-3 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white"></select>
             <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="staffPin" autocomplete="off" placeholder="****" class="w-full text-center tracking-widest text-base font-bold px-3 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white">
             <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">Sign in</button>
+            <div id="staffOtpStep" class="hidden space-y-3">
+                <div class="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-3 text-[11px] text-amber-900 dark:text-amber-200">
+                    <p class="font-semibold flex items-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5"></i><span id="staffOtpWho">One more step</span></p>
+                    <p id="staffOtpNote" class="mt-1">Sending a code to the owner's email…</p>
+                </div>
+                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="staffOtp" autocomplete="one-time-code" placeholder="6-digit code" class="w-full text-center tracking-[0.4em] text-lg font-bold px-3 py-3 bg-slate-100 dark:bg-slate-800 rounded-xl border-none focus:ring-2 focus:ring-amber-500 text-slate-900 dark:text-white">
+                <button type="button" id="staffOtpVerifyBtn" onclick="verifyStaffOtp()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold">Verify code</button>
+                <div class="flex items-center justify-between text-[11px] font-semibold">
+                    <button type="button" onclick="cancelStaffOtp()" class="text-slate-500 hover:text-brand-600">← Change name / PIN</button>
+                    <button type="button" id="staffOtpResend" onclick="sendStaffOtp()" class="text-brand-600 hover:underline">Send a new code</button>
+                </div>
+            </div>
             <button type="button" id="staffBackBtn" onclick="backToManagerFromSignIn()" class="hidden w-full py-2 text-[11px] font-semibold text-slate-500 hover:text-brand-600">← Back to Manager</button>
             <button type="button" onclick="ownerUnlockFromSignIn()" class="w-full py-2 text-[11px] font-semibold text-slate-500 hover:text-brand-600">I'm the owner – unlock Admin</button>
         </form>
@@ -1904,7 +1923,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v11.4';
+        const APP_VERSION = 'v11.5';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -5748,6 +5767,7 @@
             };
             if (c.pinReset && typeof c.pinReset === 'object') dbState.config.pinReset = c.pinReset;
             if (typeof c.skin === 'string') dbState.config.skin = c.skin;   // style chosen by Admin, shared by every device
+            if (typeof c.managerOtp === 'boolean') dbState.config.managerOtp = c.managerOtp;   // owner's switch: emailed code for manager sign-in
             if (!dbState.config.paymentModes.includes(dbState.config.defaultMode)) dbState.config.defaultMode = dbState.config.paymentModes[0];
         }
         function cfg() { if (!dbState.config) ensureConfig(); return dbState.config; }
@@ -6818,6 +6838,7 @@
             sel.disabled = !!signInOnly;
             document.getElementById('staffBackBtn')?.classList.toggle('hidden', !signInOnly);
             document.getElementById('staffPin').value = '';
+            if (!otpStaff) staffOtpMode(false);
             document.getElementById('staffModal').classList.remove('hidden');
             refreshIcons();
             setTimeout(() => (sel.value ? document.getElementById('staffPin') : sel).focus(), 60);
@@ -6838,6 +6859,78 @@
                 return;
             }
             staffFails = 0;
+            // Owner's switch: managers also need a one-time code emailed to the owner
+            if (cfg().managerOtp && s.access !== 'lookup') { startStaffOtp(s); return; }
+            finishStaffSignIn(s);
+        }
+
+        /* ---------- Manager sign-in OTP (emailed to the owner) ---------- */
+        let otpStaff = null;
+        function staffOtpMode(on) {
+            const form = document.querySelector('#staffModal form');
+            ['staffSelect', 'staffPin'].forEach(id => document.getElementById(id).classList.toggle('hidden', on));
+            form.querySelector('button[type="submit"]').classList.toggle('hidden', on);
+            document.getElementById('staffOtpStep').classList.toggle('hidden', !on);
+        }
+        function startStaffOtp(s) {
+            otpStaff = s;
+            document.getElementById('staffOtpWho').innerText = `${s.name}: ask the owner for the code`;
+            document.getElementById('staffOtp').value = '';
+            staffOtpMode(true);
+            refreshIcons();
+            sendStaffOtp();
+        }
+        function cancelStaffOtp() {
+            otpStaff = null;
+            staffOtpMode(false);
+            document.getElementById('staffPin').value = '';
+            document.getElementById('staffPin').focus();
+        }
+        function staffOtpNote(msg, bad) {
+            const el = document.getElementById('staffOtpNote');
+            el.innerText = msg;
+            el.classList.toggle('text-rose-600', !!bad);
+        }
+        async function sendStaffOtp() {
+            if (!otpStaff) return;
+            if (!sheetReady()) { staffOtpNote('This phone is not connected to the Google Sheet, so it cannot send the code. The owner can unlock Admin instead.', true); return; }
+            if (!navigator.onLine) { staffOtpNote('No internet – connect and tap "Send a new code".', true); return; }
+            const btn = document.getElementById('staffOtpResend');
+            btn.disabled = true; staffOtpNote('Sending a code to the owner\'s email…');
+            let res = null;
+            try { res = await sheetPost({ action: 'staffOtp', key: appSettings.sheetKey, staff: otpStaff.name, device: appSettings.deviceName || (/iPhone|Android/i.test(navigator.userAgent) ? 'a phone' : 'a computer') }); }
+            catch (e) { res = { ok: false, error: String(e.message || e) }; }
+            btn.disabled = false;
+            if (res && res.ok) { staffOtpNote(`Code sent to ${res.to || 'the owner'} – valid ${res.minutes || 10} minutes. Ask the owner for it.`); document.getElementById('staffOtp').focus(); }
+            else {
+                const err = (res && res.error) || 'No reply from Google';
+                staffOtpNote(/Unknown action/i.test(err) ? 'The Google Sheet script needs updating for sign-in codes – ask the owner.' : 'Could not send the code: ' + syncErrorText(err), true);
+            }
+        }
+        async function verifyStaffOtp() {
+            if (!otpStaff) return;
+            const code = document.getElementById('staffOtp').value.trim();
+            if (!/^[0-9]{6}$/.test(code)) { showToast('Enter the 6-digit code', 'error'); return; }
+            const btn = document.getElementById('staffOtpVerifyBtn');
+            btn.disabled = true; btn.innerText = 'Checking…';
+            let res = null;
+            try { res = await sheetPost({ action: 'staffOtpVerify', key: appSettings.sheetKey, staff: otpStaff.name, code }); }
+            catch (e) { res = { ok: false, error: String(e.message || e) }; }
+            btn.disabled = false; btn.innerText = 'Verify code';
+            if (!res || !res.ok) { document.getElementById('staffOtp').value = ''; showToast((res && res.error) || 'Could not check the code', 'error'); staffOtpNote((res && res.error) || 'Could not check the code – try again', true); return; }
+            const s = otpStaff;
+            otpStaff = null;
+            staffOtpMode(false);
+            finishStaffSignIn(s);
+        }
+        function setManagerOtp(on) {
+            if (!isAdmin()) { checkAdminAction(() => setManagerOtp(on)); return; }
+            if (!commit(() => { cfg().managerOtp = !!on; })) return;
+            if (sheetReady() && navigator.onLine) syncNow(false);
+            showToast(on ? 'Managers now need an emailed code to sign in' : 'Email code for manager sign-in turned off');
+        }
+
+        function finishStaffSignIn(s) {
             currentStaff = { id: s.id, name: s.name, access: s.access === 'lookup' ? 'lookup' : 'full' };
             signInOnly = null;
             if (currentStaff.access !== 'lookup') try { localStorage.setItem('LN_PAYABLES_LAST_STAFF', s.id); } catch (err) {}
@@ -6921,6 +7014,8 @@
             }).join('') : `<p class="px-3 py-3 text-[11px] text-slate-400">No staff yet – Manager phones open without a name. Add staff so each person signs in with their own PIN.</p>`;
             const sel = document.getElementById('autolock-min');
             if (sel) sel.value = String(appSettings.autoLockMin);
+            const otpBox = document.getElementById('set-mgr-otp');
+            if (otpBox) otpBox.checked = !!cfg().managerOtp;
             refreshIcons();
         }
 
