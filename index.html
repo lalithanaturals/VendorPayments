@@ -151,6 +151,38 @@
         @keyframes countPop { 0% { opacity: .3; transform: translateY(3px); } 100% { opacity: 1; transform: none; } }
         .count-pop { animation: countPop .3s ease-out; }
         @media (prefers-reduced-motion: reduce) { .filter-pulse, .stagger-soft > *, .filter-panel, .vendor-pop, .vendor-pop .vendor-sel-tick, .count-pop { animation: none !important; } }
+        /* Welcome popup after sign-in */
+        #welcome-pop { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer; }
+        #welcome-pop.wl-on { display: flex; animation: wlFade .25s ease-out both; }
+        #welcome-pop.wl-out { animation: wlFadeOut .25s ease-in both; }
+        .wl-card { position: relative; width: min(320px, 100%); background: #fff; border-radius: 28px; padding: 18px 22px 20px; text-align: center; box-shadow: 0 30px 70px -20px rgba(15, 23, 42, .55); overflow: hidden; animation: wlPop .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+        .dark .wl-card { background: #0f172a; border: 1px solid #1e293b; }
+        .wl-art { width: 190px; height: 162px; display: block; margin: 0 auto -6px; }
+        .wl-arm { transform-origin: 134px 128px; animation: wlWave 1.1s ease-in-out .35s 2 both; }
+        .wl-bubble { transform-origin: 46px 66px; animation: wlBubble .5s cubic-bezier(.2, 1.6, .4, 1) .25s both; }
+        .wl-dot { animation: wlFloat 2.4s ease-in-out infinite; }
+        .wl-dot2 { animation-delay: .4s; } .wl-dot3 { animation-delay: .8s; }
+        .wl-badge { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 999px; background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px -6px rgba(21, 128, 61, .8); animation: wlPop .5s cubic-bezier(.2, 1.6, .4, 1) .45s both; }
+        .wl-greet { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #16a34a; animation: wlUp .4s ease-out .3s both; }
+        .wl-name { font-size: 26px; line-height: 1.15; font-weight: 800; color: #0f172a; margin-top: 2px; word-break: break-word; animation: wlUp .45s cubic-bezier(.2, 1.3, .4, 1) .38s both; }
+        .dark .wl-name { color: #fff; }
+        .wl-sub { font-size: 12px; color: #64748b; margin-top: 4px; animation: wlUp .4s ease-out .46s both; }
+        .wl-bar { margin: 14px auto 0; width: 70%; height: 4px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+        .dark .wl-bar { background: #1e293b; }
+        .wl-bar span { display: block; height: 100%; background: linear-gradient(90deg, #22c55e, #3b82f6); border-radius: inherit; transform-origin: left; animation: wlBar 2.8s linear both; }
+        .wl-confetti { position: absolute; inset: 0; pointer-events: none; }
+        .wl-bit { position: absolute; top: -10px; width: 7px; height: 11px; border-radius: 2px; background: var(--c); opacity: 0; animation: wlConfetti 1.6s ease-out var(--d) both; }
+        @keyframes wlFade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes wlFadeOut { to { opacity: 0; } }
+        @keyframes wlPop { 0% { opacity: 0; transform: scale(.6) translateY(20px); } 100% { opacity: 1; transform: none; } }
+        @keyframes wlUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes wlWave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-14deg); } 80% { transform: rotate(8deg); } }
+        @keyframes wlBubble { 0% { opacity: 0; transform: scale(.2) rotate(-12deg); } 100% { opacity: 1; transform: none; } }
+        @keyframes wlFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes wlBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+        @keyframes wlConfetti { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), 230px) rotate(calc(var(--r) + 360deg)); } }
+        html.anim-off #welcome-pop *, html.anim-off #welcome-pop { animation: none !important; }
+        @media (prefers-reduced-motion: reduce) { #welcome-pop, #welcome-pop * { animation: none !important; } }
         /* To pay list */
         .plan-pill { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 10px; font-weight: 700; white-space: nowrap; vertical-align: middle; }
         .plan-pill-late { background: #ea580c; }
@@ -1923,7 +1955,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v11.5';
+        const APP_VERSION = 'v11.6';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -6864,6 +6896,79 @@
             finishStaffSignIn(s);
         }
 
+        /* ---------- Welcome popup after a staff member signs in ---------- */
+        let welcomeTimer = null;
+        function showWelcome(name) {
+            let el = document.getElementById('welcome-pop');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'welcome-pop';
+                el.setAttribute('role', 'status');
+                el.addEventListener('click', hideWelcome);
+                document.body.appendChild(el);
+            }
+            const h = new Date().getHours();
+            const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+            const initial = esc((name || '?').trim().charAt(0).toUpperCase());
+            const where = appSettings.deviceName ? ` · ${esc(appSettings.deviceName)}` : '';
+            const confetti = ['#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#f43f5e', '#14b8a6', '#eab308']
+                .map((c, i) => `<i class="wl-bit" style="--c:${c};--x:${(i % 4) * 28 - 42}px;--d:${i * 70}ms;--r:${i * 47}deg;left:${12 + i * 10}%"></i>`).join('');
+            el.innerHTML = `
+                <div class="wl-card">
+                    <div class="wl-confetti">${confetti}</div>
+                    <svg class="wl-art" viewBox="0 0 200 170" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="wlBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d1fae5"/><stop offset="1" stop-color="#bfdbfe"/></linearGradient>
+                            <linearGradient id="wlShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+                        </defs>
+                        <circle cx="100" cy="92" r="70" fill="url(#wlBg)"/>
+                        <circle class="wl-dot" cx="38" cy="48" r="5" fill="#f59e0b"/>
+                        <circle class="wl-dot wl-dot2" cx="168" cy="120" r="4" fill="#ec4899"/>
+                        <circle class="wl-dot wl-dot3" cx="160" cy="40" r="3" fill="#3b82f6"/>
+                        <!-- body -->
+                        <path d="M58 162 C58 128 78 112 100 112 C122 112 142 128 142 162 Z" fill="url(#wlShirt)"/>
+                        <path d="M90 112 L100 126 L110 112" fill="#fff" opacity=".9"/>
+                        <!-- resting arm -->
+                        <path d="M64 140 C60 150 62 160 66 162" stroke="#15803d" stroke-width="12" stroke-linecap="round" fill="none"/>
+                        <!-- waving arm -->
+                        <g class="wl-arm">
+                            <path d="M134 128 C146 116 152 100 150 84" stroke="#16a34a" stroke-width="12" stroke-linecap="round" fill="none"/>
+                            <circle cx="150" cy="78" r="10" fill="#f2b98d"/>
+                            <path d="M144 70 l-3 -8 M150 68 l0 -9 M156 70 l3 -8" stroke="#f2b98d" stroke-width="4" stroke-linecap="round"/>
+                        </g>
+                        <!-- head -->
+                        <rect x="93" y="96" width="14" height="14" rx="5" fill="#e8a87c"/>
+                        <circle cx="100" cy="78" r="24" fill="#f2b98d"/>
+                        <path d="M76 76 C76 56 90 48 102 48 C116 48 126 58 124 74 C118 64 108 60 96 62 C88 63 80 68 76 76 Z" fill="#3f3f46"/>
+                        <circle cx="91" cy="80" r="2.8" fill="#27272a"/><circle cx="109" cy="80" r="2.8" fill="#27272a"/>
+                        <circle cx="86" cy="88" r="4" fill="#fb7185" opacity=".35"/><circle cx="114" cy="88" r="4" fill="#fb7185" opacity=".35"/>
+                        <path d="M93 89 Q100 96 107 89" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                        <!-- speech bubble -->
+                        <g class="wl-bubble">
+                            <path d="M24 28 h44 a10 10 0 0 1 10 10 v14 a10 10 0 0 1 -10 10 h-22 l-10 9 v-9 h-12 a10 10 0 0 1 -10 -10 v-14 a10 10 0 0 1 10 -10 z" fill="#fff" stroke="#e2e8f0"/>
+                            <text x="46" y="51" text-anchor="middle" font-size="17" font-weight="800" fill="#16a34a" font-family="inherit">Hi!</text>
+                        </g>
+                    </svg>
+                    <div class="wl-badge">${initial}</div>
+                    <p class="wl-greet">${greet}</p>
+                    <h2 class="wl-name">Hi ${esc(name)}!</h2>
+                    <p class="wl-sub">You're signed in${where}</p>
+                    <div class="wl-bar"><span></span></div>
+                </div>`;
+            el.classList.remove('wl-out');
+            el.classList.add('wl-on');
+            haptic && haptic('success');
+            clearTimeout(welcomeTimer);
+            welcomeTimer = setTimeout(hideWelcome, 2800);
+        }
+        function hideWelcome() {
+            const el = document.getElementById('welcome-pop');
+            if (!el || !el.classList.contains('wl-on')) return;
+            clearTimeout(welcomeTimer);
+            el.classList.add('wl-out');
+            setTimeout(() => el.classList.remove('wl-on', 'wl-out'), animLevel() === 'off' ? 0 : 260);
+        }
+
         /* ---------- Manager sign-in OTP (emailed to the owner) ---------- */
         let otpStaff = null;
         function staffOtpMode(on) {
@@ -6938,7 +7043,7 @@
             lastActivity = Date.now();
             renderStaffChip();
             applyLookupMode(true);
-            showToast(`Hi ${s.name}`);
+            showWelcome(s.name);
         }
 
         function staffSignOut() {
