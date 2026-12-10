@@ -1904,7 +1904,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v11.3';
+        const APP_VERSION = 'v11.4';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2484,6 +2484,8 @@
                 document.getElementById('adminPinInput').value = '';
                 document.getElementById('adminPinConfirm').value = '';
                 document.getElementById('userRoleSelect').value = currentUserRole;
+                // Cancelled the Admin PIN while nobody is signed in: back to the Manager sign-in
+                setTimeout(() => { if (needsStaffSignIn()) requireStaffSignIn(); }, 0);
                 setTimeout(requireStaffSignIn, 50);
             }
             if (modalId === 'deleteModal') pendingDelete = null;
@@ -7006,6 +7008,11 @@
         function setupAutoLock() {
             const touch = () => { lastActivity = Date.now(); };
             ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, touch, { passive: true, capture: true }));
+            // Manager screens are never shown without someone signed in with their PIN
+            setInterval(() => {
+                const pinOpen = !document.getElementById('adminPinModal').classList.contains('hidden');
+                if (!pinOpen && needsStaffSignIn() && document.getElementById('staffModal').classList.contains('hidden')) requireStaffSignIn();
+            }, 1500);
             setInterval(() => { if (autoLockDue(Date.now())) lockNow('Locked after being idle'); }, 15000);
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
