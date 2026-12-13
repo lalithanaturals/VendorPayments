@@ -68,6 +68,70 @@
         html.skin-glass { --brand-50: 239 246 255; --brand-100: 219 234 254; --brand-200: 191 219 254; --brand-300: 147 197 253; --brand-400: 96 165 250; --brand-500: 59 130 246; --brand-600: 37 99 235; --brand-700: 29 78 216; --brand-800: 30 64 175; --brand-900: 30 58 138; --brand-950: 23 37 84; }
         .seg button.on { background: rgb(var(--brand-600)); color: #fff; }
         html.skin-noir { --brand-50: 250 246 236; --brand-100: 243 233 207; --brand-200: 233 214 168; --brand-300: 222 193 128; --brand-400: 214 178 104; --brand-500: 207 174 108; --brand-600: 184 146 79; --brand-700: 150 117 60; --brand-800: 116 90 47; --brand-900: 88 68 36; --brand-950: 48 37 20; }
+        /* ---------- CRED NeoPOP (from the Salary Book): sharp corners, 3D offset edges, Urbanist + Bodoni ---------- */
+        html.skin-neopop-dark { --brand-50: 252 255 224; --brand-100: 247 255 189; --brand-200: 240 255 140; --brand-300: 233 254 90; --brand-400: 229 254 64; --brand-500: 199 224 30; --brand-600: 106 53 255; --brand-700: 84 38 214; --brand-800: 64 29 166; --brand-900: 53 26 128; --brand-950: 30 14 77;
+            --P0: #0d0d0d; --P1: #121212; --P2: #161616; --Pfg: #ffffff; --Pmu: #8a8a8a; --Pln: #3d3d3d; --Pbd: rgba(255,255,255,.12); --Pbtn: #ffffff; --Pbtt: #0d0d0d; --Pbte: #8a8a8a; --Pgh: #ffffff; --Pat: #e5fe40; --edge: #3d3d3d; }
+        html.skin-neopop-light { --brand-50: 243 238 255; --brand-100: 232 222 255; --brand-200: 210 191 255; --brand-300: 180 150 255; --brand-400: 151 114 255; --brand-500: 122 76 255; --brand-600: 106 53 255; --brand-700: 74 37 179; --brand-800: 58 29 140; --brand-900: 44 22 107; --brand-950: 26 13 64;
+            --P0: #ffffff; --P1: #ffffff; --P2: #efefef; --Pfg: #0d0d0d; --Pmu: #5c5c5c; --Pln: #d2d2d2; --Pbd: #0d0d0d; --Pbtn: #0d0d0d; --Pbtt: #ffffff; --Pbte: #3d3d3d; --Pgh: #0d0d0d; --Pat: #4a25b3; --edge: #0d0d0d; }
+        html.neopop, html.neopop body { background: var(--P0) !important; color: var(--Pfg); }
+        html.neopop body, html.neopop button, html.neopop input, html.neopop select, html.neopop textarea { font-family: Urbanist, Inter, system-ui, sans-serif !important; letter-spacing: 0; }
+        html.neopop h1, html.neopop h2, html.neopop .text-xl.font-bold, html.neopop .text-2xl, html.neopop .text-3xl { font-family: 'Bodoni Moda', Georgia, serif !important; font-weight: 700 !important; letter-spacing: -.01em; }
+        html.neopop #app, html.neopop main { background: transparent !important; }
+        /* surfaces */
+        html.neopop .bg-white, html.neopop .dark\:bg-slate-900, html.neopop .dark\:bg-slate-950 { background-color: var(--P1) !important; }
+        html.neopop .bg-slate-50, html.neopop .bg-slate-100, html.neopop .dark\:bg-slate-800, html.neopop [class*="bg-slate-50/"], html.neopop [class*="dark:bg-slate-800/"] { background-color: var(--P2) !important; }
+        html.neopop .border-slate-100, html.neopop .border-slate-200, html.neopop .dark\:border-slate-800, html.neopop .dark\:border-slate-700, html.neopop .divide-slate-100 > * + *, html.neopop .dark\:divide-slate-800 > * + * { border-color: var(--Pln) !important; }
+        html.neopop .text-slate-900, html.neopop .dark\:text-white, html.neopop .text-slate-800, html.neopop .text-slate-700, html.neopop .dark\:text-slate-200, html.neopop .dark\:text-slate-100 { color: var(--Pfg) !important; }
+        html.neopop .text-slate-400, html.neopop .text-slate-500, html.neopop .dark\:text-slate-400 { color: var(--Pmu) !important; }
+        html.neopop header, html.neopop aside, html.neopop nav.fixed { background: var(--P0) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; border-color: var(--Pln) !important; }
+        html.skin-neopop-light header { border-bottom: 1px solid #0d0d0d !important; }
+        html.skin-neopop-light aside { border-right: 1px solid #0d0d0d !important; }
+        /* sharp corners everywhere except true circles */
+        html.neopop .rounded, html.neopop .rounded-md, html.neopop .rounded-lg, html.neopop .rounded-xl, html.neopop .rounded-2xl, html.neopop .rounded-3xl, html.neopop .rounded-t-3xl, html.neopop .sheet, html.neopop input, html.neopop select, html.neopop textarea, html.neopop .vendor-card-selected, html.neopop .drp-pop, html.neopop .drp-preset, html.neopop .drp-btn, html.neopop .wl-card, html.neopop .sel-bar-inner { border-radius: 0 !important; }
+        /* cards: solid 4px offset edge */
+        html.neopop .rounded-2xl.border, html.neopop .rounded-3xl.border, html.neopop .sheet, html.neopop .rounded-2xl.shadow-sm { background-color: var(--P1); border: 1px solid var(--Pbd) !important; box-shadow: 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge) !important; }
+        html.neopop .rounded-2xl.border .rounded-2xl.border, html.neopop .rounded-2xl.border .rounded-xl.border { box-shadow: none !important; }
+        /* primary buttons: white (dark) / black (light) slabs with a 3D edge that press in */
+        html.neopop button.bg-brand-600, html.neopop a.bg-brand-600, html.neopop button.bg-brand-500, html.neopop .plan-btn { background: var(--Pbtn) !important; background-image: none !important; color: var(--Pbtt) !important; border: 0 !important; border-radius: 0 !important; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; box-shadow: 1px 1px 0 var(--Pbte), 2px 2px 0 var(--Pbte), 3px 3px 0 var(--Pbte), 4px 4px 0 var(--Pbte) !important; transition: transform .12s ease, box-shadow .12s ease !important; }
+        html.neopop button.bg-brand-600 *, html.neopop a.bg-brand-600 * { color: var(--Pbtt) !important; }
+        html.neopop button.bg-emerald-600, html.neopop button.bg-emerald-500 { background: #06c270 !important; color: #fff !important; border-radius: 0 !important; box-shadow: 1px 1px 0 #03683c, 2px 2px 0 #03683c, 3px 3px 0 #03683c, 4px 4px 0 #03683c !important; }
+        html.neopop button.bg-rose-600, html.neopop button.bg-rose-500 { background: #ee4d37 !important; color: #fff !important; border-radius: 0 !important; box-shadow: 1px 1px 0 #802c20, 2px 2px 0 #802c20, 3px 3px 0 #802c20, 4px 4px 0 #802c20 !important; }
+        html.neopop button.bg-brand-600:hover, html.neopop button.bg-emerald-600:hover, html.neopop button.bg-rose-600:hover, html.neopop .plan-btn:hover { transform: translate(-1px, -1px); }
+        html.neopop button.bg-brand-600:active, html.neopop button.bg-emerald-600:active, html.neopop button.bg-rose-600:active, html.neopop .plan-btn:active, html.neopop .drp-btn:active { transform: translate(4px, 4px) !important; box-shadow: none !important; }
+        /* secondary buttons: outlined with a thin edge */
+        html.neopop .drp-btn, html.neopop .drp-preset, html.neopop .drp-arrow { background: var(--P0) !important; color: var(--Pfg) !important; border: 1px solid var(--Pgh) !important; border-radius: 0 !important; box-shadow: 1px 1px 0 var(--Pgh), 2px 2px 0 var(--Pgh) !important; }
+        html.neopop .drp-btn.drp-on, html.neopop .drp-preset.drp-preset-on { background: var(--Pat) !important; color: #0d0d0d !important; border-color: var(--Pgh) !important; }
+        html.skin-neopop-light .drp-btn.drp-on, html.skin-neopop-light .drp-preset.drp-preset-on { background: #e5fe40 !important; }
+        html.neopop .drp-in { background: var(--Pfg) !important; color: var(--P0) !important; }
+        html.neopop .drp-pop, html.neopop .wl-card { border: 1px solid var(--Pbd) !important; box-shadow: 4px 4px 0 var(--edge) !important; background: var(--P1) !important; color: var(--Pfg); }
+        /* accents */
+        html.neopop .text-brand-600, html.neopop .text-brand-500, html.neopop .text-brand-700, html.neopop .dark\:text-brand-400, html.neopop .dark\:text-brand-300 { color: var(--Pat) !important; }
+        html.neopop .border-brand-600 { border-color: var(--Pat) !important; }
+        html.neopop .seg button.on, html.neopop .pay-view.pay-view-on { background: var(--Pfg) !important; color: var(--P0) !important; border-radius: 0 !important; }
+        html.neopop .approval-badge, html.neopop .plan-badge { border-radius: 0; }
+        /* inputs: flat fields with a strong underline */
+        html.neopop input:not([type=checkbox]):not([type=radio]):not([type=hidden]), html.neopop select, html.neopop textarea { background-color: var(--P2) !important; color: var(--Pfg) !important; border: 0 !important; border-bottom: 2px solid var(--Pln) !important; box-shadow: none !important; }
+        html.skin-neopop-light input:not([type=checkbox]):not([type=radio]), html.skin-neopop-light select, html.skin-neopop-light textarea { border-bottom-color: #0d0d0d !important; }
+        html.neopop input:focus, html.neopop select:focus, html.neopop textarea:focus { border-bottom-color: var(--Pat) !important; outline: none !important; --tw-ring-shadow: 0 0 #0000 !important; }
+        html.neopop .search-strong { border: 1px solid var(--Pgh) !important; border-bottom-width: 2px !important; }
+        html.neopop input[type=checkbox] { border-radius: 0 !important; accent-color: #06c270; }
+        /* nav: lime marker on the open page */
+        html.neopop .nav-btn.text-brand-600 { background: #e5fe40 !important; color: #0d0d0d !important; border-radius: 0 !important; font-weight: 800; }
+        html.neopop .nav-btn.text-brand-600 * { color: #0d0d0d !important; }
+        html.skin-neopop-light .nav-btn.text-brand-600 { box-shadow: 3px 3px 0 #0d0d0d; }
+        /* popups, toasts, overlays */
+        html.neopop .modal-overlay, html.neopop #welcome-pop { background: color-mix(in srgb, var(--P0) 82%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        html.neopop #toast { background: #e5fe40 !important; color: #0d0d0d !important; border-radius: 0 !important; box-shadow: 4px 4px 0 var(--edge) !important; font-weight: 700; }
+        html.neopop #toast * { color: #0d0d0d !important; }
+        html.neopop .sel-bar-inner { background: var(--P1) !important; color: var(--Pfg) !important; border: 1px solid var(--Pbd); box-shadow: 4px 4px 0 var(--edge) !important; }
+        /* the big total cards keep CRED's purple slab */
+        html.neopop .plan-hero, html.neopop #bills-totals .bg-brand-600, html.neopop #credits-totals .bg-brand-600 { background: #6a35ff !important; color: #fff !important; text-transform: none; letter-spacing: 0; box-shadow: 1px 1px 0 #351a80, 2px 2px 0 #351a80, 3px 3px 0 #351a80, 4px 4px 0 #351a80, 5px 5px 0 #351a80 !important; }
+        html.neopop #bills-totals .bg-brand-600 *, html.neopop #credits-totals .bg-brand-600 * { color: #fff !important; }
+        html.neopop tbody tr:hover { background-color: var(--P2) !important; }
+        html.neopop .skin-card span.bg-white { background-color: #fff !important; }
+        html.neopop .skin-card.on { border-color: var(--Pfg) !important; box-shadow: 0 0 0 2px var(--Pfg), 4px 4px 0 2px #e5fe40 !important; }
+        html.neopop :focus-visible { outline: 2px solid var(--Pat) !important; outline-offset: 2px; }
+        html.neopop ::selection { background: #e5fe40; color: #0d0d0d; }
         /* ---------- Noir theme (from the Salary Book): matte black, gold accents, always dark ---------- */
         html.dark.skin-noir, html.dark.skin-noir body { background: radial-gradient(900px 520px at 85% -8%, #1e1c24 0, transparent 62%), radial-gradient(700px 420px at -10% 110%, #17161b 0, transparent 60%), #0b0b0d !important; background-attachment: fixed !important; }
         html.dark.skin-noir #app, html.dark.skin-noir main { background: transparent !important; }
@@ -483,7 +547,7 @@
             try { anim = (JSON.parse(localStorage.getItem('LN_PAYABLES_SETTINGS') || '{}') || {}).anim || 'full'; } catch (e) {}
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) anim = 'off';
             window.__spStart = performance.now();
-            try { var sk = localStorage.getItem('LN_PAYABLES_SKIN') || 'glass'; document.documentElement.classList.add('skin-' + sk); if (sk === 'noir') document.documentElement.classList.add('dark'); } catch (e) { document.documentElement.classList.add('skin-glass'); }
+            try { var sk = localStorage.getItem('LN_PAYABLES_SKIN') || 'glass'; document.documentElement.classList.add('skin-' + sk); if (sk === 'noir' || sk === 'neopop-dark') document.documentElement.classList.add('dark'); if (sk.indexOf('neopop') === 0) document.documentElement.classList.add('neopop'); } catch (e) { document.documentElement.classList.add('skin-glass'); }
             if (anim !== 'off') document.getElementById('splash').classList.add('sp-play');
         })();
     </script>
@@ -1091,6 +1155,22 @@
                                             <span class="absolute right-1.5 top-1.5 w-3 h-3 rounded-full" style="background:#efece5"></span>
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">Noir</span>
+                                    </button>
+                                    <button type="button" data-skin="neopop-dark" onclick=\"setOrgSkin('neopop-dark')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                        <span class="block h-12 relative overflow-hidden" style="background:#0d0d0d;border:1px solid #3d3d3d">
+                                            <span class="absolute left-1.5 top-1.5 right-6 h-3" style="background:#121212;border:1px solid #3d3d3d;box-shadow:2px 2px 0 #3d3d3d"></span>
+                                            <span class="absolute left-1.5 bottom-1.5 w-8 h-3" style="background:#ffffff;box-shadow:1px 1px 0 #8a8a8a,2px 2px 0 #8a8a8a,3px 3px 0 #8a8a8a"></span>
+                                            <span class="absolute right-1.5 top-1.5 w-3 h-3" style="background:#e5fe40"></span>
+                                        </span>
+                                        <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">NeoPOP Dark</span>
+                                    </button>
+                                    <button type="button" data-skin="neopop-light" onclick=\"setOrgSkin('neopop-light')\" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                        <span class="block h-12 relative overflow-hidden" style="background:#ffffff;border:1px solid #0d0d0d">
+                                            <span class="absolute left-1.5 top-1.5 right-6 h-3" style="background:#ffffff;border:1px solid #0d0d0d;box-shadow:2px 2px 0 #0d0d0d"></span>
+                                            <span class="absolute left-1.5 bottom-1.5 w-8 h-3" style="background:#0d0d0d;box-shadow:1px 1px 0 #3d3d3d,2px 2px 0 #3d3d3d,3px 3px 0 #3d3d3d"></span>
+                                            <span class="absolute right-1.5 top-1.5 w-3 h-3" style="background:#6a35ff"></span>
+                                        </span>
+                                        <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">NeoPOP Light</span>
                                     </button>
                                 </div>
                             </div>
@@ -5142,7 +5222,16 @@
         }
         function applySettings() {
             const html = document.documentElement;
-            const dark = orgSkin() === 'noir' || appSettings.theme === 'dark' || (appSettings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+            const sk = orgSkin();
+            const dark = sk === 'noir' || sk === 'neopop-dark' || (sk !== 'neopop-light' && (appSettings.theme === 'dark' || (appSettings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)));
+            const pop = sk === 'neopop-dark' || sk === 'neopop-light';
+            html.classList.toggle('neopop', pop);
+            if (pop && !document.getElementById('neopop-fonts')) {
+                const l = document.createElement('link');
+                l.id = 'neopop-fonts'; l.rel = 'stylesheet';
+                l.href = 'https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&family=Bodoni+Moda:opsz,wght@6..96,600;6..96,700&display=swap';
+                document.head.appendChild(l);
+            }
             html.classList.toggle('dark', dark);
             const skin = orgSkin();
             try { localStorage.setItem('LN_PAYABLES_SKIN', skin); } catch (e) {}
@@ -5152,7 +5241,7 @@
             html.classList.toggle('anim-off', appSettings.anim === 'off');
             html.classList.toggle('anim-subtle', appSettings.anim === 'subtle');
             const accent = { classic: '#16a34a', glass: '#2563eb', ocean: '#2563eb', sunset: '#ea580c', lavender: '#7c3aed', teal: '#0d9488', rose: '#e11d48', noir: '#0b0b0d' }[skin] || '#16a34a';
-            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', skin === 'noir' ? '#0b0b0d' : dark ? '#0f172a' : accent);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', skin === 'noir' ? '#0b0b0d' : skin === 'neopop-dark' ? '#0d0d0d' : skin === 'neopop-light' ? '#ffffff' : dark ? '#0f172a' : accent);
         }
 
         // The style (Liquid Glass, Classic, Ocean …) is ONE setting for the whole business:
