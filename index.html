@@ -1448,7 +1448,7 @@
                                 </div>
                                 <button type="submit" id="pinSubmitBtn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Change PIN</button>
                             </form>
-                            <p class="text-[11px] text-slate-400">The PIN is stored scrambled on this phone only. It is not in the app code, so it is safe to keep the app on GitHub.</p>
+                            <p class="text-[11px] text-slate-400">The PIN is stored scrambled (never as the 4 digits) and is shared by all your devices through the Google Sheet. It is not in the app code.</p>
                             <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                                 <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Forgot the PIN on another phone?</p>
                                 <button type="button" onclick="createPinResetCode()" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"><i data-lucide="key-round" class="w-4 h-4"></i>Create reset code</button>
@@ -2065,7 +2065,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v11.8';
+        const APP_VERSION = 'v11.9';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2719,8 +2719,22 @@
         let pinFails = 0;
         let pinLockedUntil = 0;
 
-        function getPinRecord() {
+        // ONE Admin PIN for every device: stored scrambled in the shared settings (synced), with this device's copy as a fallback
+        let pinResetting = false;
+        function localPinRecord() {
             try { return JSON.parse(localStorage.getItem(PIN_KEY) || 'null'); } catch (e) { return null; }
+        }
+        function getPinRecord() {
+            if (pinResetting) return null;
+            const shared = dbState && dbState.config && dbState.config.adminPin;
+            if (shared && shared.salt && shared.hash) return shared;
+            return localPinRecord();
+        }
+        function shareAdminPin(rec) {
+            if (!rec || !rec.hash) return;
+            const cur = dbState.config && dbState.config.adminPin;
+            if (cur && cur.hash === rec.hash && cur.salt === rec.salt) return;
+            if (commit(() => { cfg().adminPin = { salt: rec.salt, hash: rec.hash, at: rec.at || Date.now() }; }) && sheetReady() && navigator.onLine) syncNow(false);
         }
 
         async function hashPin(pin, salt) {
@@ -2737,7 +2751,10 @@
 
         async function savePin(pin) {
             const salt = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(b => b.toString(16).padStart(2, '0')).join('');
-            localStorage.setItem(PIN_KEY, JSON.stringify({ salt, hash: await hashPin(pin, salt) }));
+            const rec = { salt, hash: await hashPin(pin, salt), at: Date.now() };
+            localStorage.setItem(PIN_KEY, JSON.stringify(rec));
+            pinResetting = false;
+            shareAdminPin(rec);
         }
 
         async function pinMatches(pin) {
@@ -2753,7 +2770,7 @@
             const create = pinMode === 'create';
             document.getElementById('adminPinTitle').innerText = create ? 'Create Admin PIN' : 'Admin PIN';
             document.getElementById('adminPinModalMsg').innerText = create
-                ? 'No Admin PIN on this phone yet. Choose a 4-digit PIN – you will need it for edits, deletes, payments and downloads.'
+                ? 'No Admin PIN yet. Choose a 4-digit PIN – it works on every device, for edits, deletes, payments and downloads.'
                 : message;
             document.getElementById('adminPinLabel').innerText = create ? 'New 4-Digit PIN *' : 'Enter 4-Digit PIN *';
             document.getElementById('adminPinConfirmWrap').classList.toggle('hidden', !create);
@@ -2845,6 +2862,9 @@
                 return;
             }
             if (await pinMatches(pin)) {
+                // First unlock after the update: this device's PIN becomes the one PIN for every device
+                const shared = dbState.config && dbState.config.adminPin;
+                if (!(shared && shared.hash)) shareAdminPin(localPinRecord());
                 grantAdmin('Admin access granted');
             } else {
                 pinFails++;
@@ -2973,8 +2993,9 @@
         }
         function pinResetSuccess() {
             try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+            pinResetting = true;
             pinFails = 0;
-            openPinModal('Choose a new Admin PIN for this device.');
+            openPinModal('Choose a new Admin PIN. It will work on every device.');
             showToast('Code accepted – choose a new Admin PIN');
         }
 
@@ -5279,7 +5300,7 @@
             }[appSettings.deviceRole] || '';
             const ab = document.getElementById('set-autobackup'); if (ab) ab.checked = !!appSettings.autoBackup;
             const hasPin = !!getPinRecord();
-            document.getElementById('pin-status').innerText = hasPin ? 'An Admin PIN is set on this phone.' : 'No Admin PIN yet – create one below.';
+            document.getElementById('pin-status').innerText = hasPin ? 'One Admin PIN works on every device. Changing it here changes it everywhere.' : 'No Admin PIN yet – create one below.';
             document.getElementById('currentPinWrap').classList.toggle('hidden', !hasPin);
             document.getElementById('pinSubmitBtn').innerText = hasPin ? 'Change PIN' : 'Create PIN';
             document.getElementById('sheet-view').classList.toggle('hidden', !sheetReady());
@@ -5918,6 +5939,7 @@
             };
             if (c.pinReset && typeof c.pinReset === 'object') dbState.config.pinReset = c.pinReset;
             if (typeof c.skin === 'string') dbState.config.skin = c.skin;   // style chosen by Admin, shared by every device
+            if (c.adminPin && typeof c.adminPin === 'object' && c.adminPin.hash) dbState.config.adminPin = c.adminPin;   // one Admin PIN for every device (scrambled)
             if (typeof c.managerOtp === 'boolean') dbState.config.managerOtp = c.managerOtp;   // owner's switch: emailed code for manager sign-in
             if (!dbState.config.paymentModes.includes(dbState.config.defaultMode)) dbState.config.defaultMode = dbState.config.paymentModes[0];
         }
