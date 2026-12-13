@@ -128,6 +128,27 @@
         html.neopop .plan-hero, html.neopop #bills-totals .bg-brand-600, html.neopop #credits-totals .bg-brand-600 { background: #6a35ff !important; color: #fff !important; text-transform: none; letter-spacing: 0; box-shadow: 1px 1px 0 #351a80, 2px 2px 0 #351a80, 3px 3px 0 #351a80, 4px 4px 0 #351a80, 5px 5px 0 #351a80 !important; }
         html.neopop #bills-totals .bg-brand-600 *, html.neopop #credits-totals .bg-brand-600 * { color: #fff !important; }
         html.neopop tbody tr:hover { background-color: var(--P2) !important; }
+        /* NeoPOP hover: lift with a deeper 3D edge, light up rows, menu items and links */
+        html.skin-neopop-dark { --Phv: #222222; } html.skin-neopop-light { --Phv: #e6e6e6; }
+        html.neopop .rounded-2xl.border, html.neopop .rounded-3xl.border, html.neopop button, html.neopop a, html.neopop .vendor-card, html.neopop .skin-card, html.neopop tbody tr, html.neopop .swipe-card { transition: transform .14s ease, box-shadow .14s ease, background-color .14s ease, color .14s ease !important; }
+        @media (hover: hover) {
+            html.neopop .rounded-2xl.border:hover, html.neopop .rounded-3xl.border:hover { transform: translate(-2px, -2px); box-shadow: 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge), 5px 5px 0 var(--edge), 6px 6px 0 var(--edge) !important; }
+            html.neopop .rounded-xl.border:not(:has(table)):not(:has(input)):not(:has(select)):hover { transform: translate(-2px, -2px); box-shadow: 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge) !important; }
+            html.neopop .rounded-2xl.border:has(table):hover, html.neopop .rounded-2xl.border:has(input):hover, html.neopop .rounded-2xl.border:has(select):hover, html.neopop .rounded-2xl.border:has(form):hover, html.neopop .rounded-3xl.border:has(input):hover { transform: none; box-shadow: 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge) !important; }
+            html.neopop button.bg-brand-600:not(:disabled):hover, html.neopop a.bg-brand-600:hover, html.neopop .plan-btn:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 1px 1px 0 var(--Pbte), 2px 2px 0 var(--Pbte), 3px 3px 0 var(--Pbte), 4px 4px 0 var(--Pbte), 5px 5px 0 var(--Pbte), 6px 6px 0 var(--Pbte) !important; }
+            html.neopop button.bg-emerald-600:not(:disabled):hover, html.neopop button.bg-emerald-500:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 1px 1px 0 #03683c, 2px 2px 0 #03683c, 3px 3px 0 #03683c, 4px 4px 0 #03683c, 5px 5px 0 #03683c, 6px 6px 0 #03683c !important; }
+            html.neopop button.bg-rose-600:not(:disabled):hover, html.neopop button.bg-rose-500:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 1px 1px 0 #802c20, 2px 2px 0 #802c20, 3px 3px 0 #802c20, 4px 4px 0 #802c20, 5px 5px 0 #802c20, 6px 6px 0 #802c20 !important; }
+            html.neopop .drp-btn:hover, html.neopop .drp-preset:hover, html.neopop .drp-arrow:hover, html.neopop .skin-card:hover { transform: translate(-1px, -1px); box-shadow: 1px 1px 0 var(--Pgh), 2px 2px 0 var(--Pgh), 3px 3px 0 var(--Pgh) !important; }
+            /* light-coloured buttons, menu items, vendor cards and rows get a hover tint */
+            html.neopop [class*="hover:bg-"]:not(.bg-brand-600):not(.bg-emerald-600):not(.bg-rose-600):not(.text-brand-600):not(:disabled):hover, html.neopop .vendor-card:not(.vendor-card-selected):hover, html.neopop .swipe-card:hover, html.neopop tbody tr:hover { background-color: var(--Phv) !important; }
+            html.neopop .nav-btn:not(.text-brand-600):hover { background-color: var(--Phv) !important; transform: translateX(3px); }
+            html.neopop .nav-btn:not(.text-brand-600):hover, html.neopop .nav-btn:not(.text-brand-600):hover * { color: var(--Pfg) !important; }
+            html.neopop [class*="hover:text-slate-900"]:hover, html.neopop [class*="hover:text-white"]:hover, html.neopop [class*="hover:text-slate-700"]:hover { color: var(--Pfg) !important; }
+            html.neopop [class*="hover:text-brand"]:hover, html.neopop th[data-sort]:hover, html.neopop th[data-col]:hover { color: var(--Pat) !important; }
+            html.neopop [class*="hover:text-rose"]:hover { color: #ee4d37 !important; }
+            html.neopop [class*="hover:text-amber"]:hover { color: #f08d32 !important; }
+            html.neopop [class*="hover:underline"]:hover { text-decoration: underline; text-decoration-color: var(--Pat); text-underline-offset: 3px; }
+        }
         html.neopop .skin-card span.bg-white { background-color: #fff !important; }
         html.neopop .skin-card.on { border-color: var(--Pfg) !important; box-shadow: 0 0 0 2px var(--Pfg), 4px 4px 0 2px #e5fe40 !important; }
         html.neopop :focus-visible { outline: 2px solid var(--Pat) !important; outline-offset: 2px; }
@@ -480,6 +501,8 @@
         .dark .rounded-2xl.shadow-sm:hover { box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .6); }
         button.rounded-xl:not(:disabled):hover, a.rounded-xl:hover, button.rounded-lg:not(:disabled):hover { box-shadow: 0 6px 14px -6px rgba(15, 23, 42, .25); transform: translateY(-1px); }
         button.rounded-xl:not(:disabled):active, a.rounded-xl:active, button.rounded-lg:not(:disabled):active { transform: translateY(0) scale(.98); box-shadow: none; }
+        #bills-totals > div, #credits-totals > div, .approval-card { transition: transform .18s ease, box-shadow .18s ease; }
+        @media (hover: hover) { html:not(.neopop) #bills-totals > div:hover, html:not(.neopop) #credits-totals > div:hover, html:not(.neopop) .approval-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(15, 23, 42, .35); } }
         #vendor-list-container > div:hover { box-shadow: inset 0 0 0 1px rgba(22, 163, 74, .12); }
         th[data-sort]:hover, th[data-col]:hover { color: rgb(var(--brand-600)); }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
@@ -2065,7 +2088,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v11.9';
+        const APP_VERSION = 'v12.0';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
