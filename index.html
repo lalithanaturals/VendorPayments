@@ -308,6 +308,24 @@
         html .plan-hero, html.skin-glass .plan-hero { background: linear-gradient(135deg, #fbbf24, #f97316) !important; color: #fff !important; border: none !important; }
         html .plan-btn, html.skin-glass .plan-btn { background: #f59e0b !important; color: #fff !important; }
         html .plan-btn:hover { background: #d97706 !important; }
+        /* Phone menu bar (as in the Salary Book): coloured icon tiles + a sliding highlight block */
+        .mni { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(140deg, var(--g1), var(--g2)); color: #0b0b0d; box-shadow: 0 4px 12px -4px var(--g2), inset 0 1px 0 rgba(255,255,255,.45); transition: transform .45s cubic-bezier(.2,.85,.25,1.02), box-shadow .3s; }
+        .mni svg { width: 17px; height: 17px; stroke-width: 2.1; color: #0b0b0d !important; }
+        .mnav-btn { position: relative; z-index: 1; transition: color .25s; }
+        .mnav-btn.text-brand-600 .mni { transform: translateY(-2px) scale(1.06); }
+        .mnav-btn.text-brand-600 svg { animation: none; }
+        .mnav-btn.text-brand-600 .mni { animation: mniPop .45s cubic-bezier(.2,1.5,.4,1); }
+        @keyframes mniPop { 0% { transform: scale(.85) rotate(-10deg); } 100% { transform: translateY(-2px) scale(1.06); } }
+        #mnav-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; opacity: 0; border-radius: 14px; background: rgb(var(--brand-500) / .14); transition: left .5s cubic-bezier(.2,.85,.25,1.02), width .5s cubic-bezier(.2,.85,.25,1.02), opacity .2s; pointer-events: none; }
+        .dark #mnav-ind { background: rgb(var(--brand-500) / .22); }
+        .mnav-btn.text-brand-600 { color: rgb(var(--brand-700)) !important; }
+        .dark .mnav-btn.text-brand-600 { color: rgb(var(--brand-300)) !important; }
+        html.neopop .mni { border-radius: 0; box-shadow: 2px 2px 0 var(--Pfg) !important; }
+        html.neopop #mnav-ind { background: #e5fe40; border-radius: 0; }
+        html.skin-neopop-light #mnav-ind { box-shadow: 3px 3px 0 #0d0d0d; }
+        html.neopop .mnav-btn.text-brand-600 { color: #0d0d0d !important; }
+        html.neopop nav.fixed { border-top: 1px solid var(--Pfg) !important; }
+        html.anim-off #mnav-ind { transition: none; }
         /* Ledger bill selection */
         .ledger-chk, .ledger-chk-all { width: 16px; height: 16px; margin-right: 8px; vertical-align: middle; accent-color: rgb(var(--brand-600)); cursor: pointer; }
         html .ledger-sel-row, html.skin-glass:not(.dark) .ledger-sel-row { background-color: rgb(var(--brand-500) / .14) !important; box-shadow: inset 3px 0 0 rgb(var(--brand-600)) !important; }
@@ -1555,12 +1573,12 @@
 
         <!-- Bottom tab bar (phones only) -->
         <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 pb-safe">
-            <div id="mnav-grid" class="grid grid-cols-5">
-                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mnav-btn flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>Home</button>
-                <button onclick="switchTab('vendors')" data-tab="vendors" class="mnav-btn flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400"><i data-lucide="users" class="w-5 h-5"></i>Vendors</button>
-                <button onclick="switchTab('bills')" data-tab="bills" class="mnav-btn flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400"><i data-lucide="file-text" class="w-5 h-5"></i>Bills</button>
-                <button onclick="switchTab('credits')" data-tab="credits" class="mnav-btn flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400"><i data-lucide="receipt" class="w-5 h-5"></i>Credits</button>
-                <button onclick="switchTab('payments')" data-tab="payments" class="admin-only mnav-btn flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold text-slate-400"><i data-lucide="credit-card" class="w-5 h-5"></i>Payments</button>
+            <div id="mnav-grid" class="grid grid-cols-5 relative px-1"><span id="mnav-ind" aria-hidden="true"></span>
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mnav-btn flex flex-col items-center gap-1 py-2 text-[11px] font-bold text-slate-400"><span class="mni" style="--g1:#ffe2a1;--g2:#d29a3c"><i data-lucide="layout-dashboard" class="w-[17px] h-[17px]"></i></span>Home</button>
+                <button onclick="switchTab('vendors')" data-tab="vendors" class="mnav-btn flex flex-col items-center gap-1 py-2 text-[11px] font-bold text-slate-400"><span class="mni" style="--g1:#cdbdff;--g2:#7c5cf2"><i data-lucide="users" class="w-[17px] h-[17px]"></i></span>Vendors</button>
+                <button onclick="switchTab('bills')" data-tab="bills" class="mnav-btn flex flex-col items-center gap-1 py-2 text-[11px] font-bold text-slate-400"><span class="mni" style="--g1:#9ff5d6;--g2:#22b48d"><i data-lucide="file-text" class="w-[17px] h-[17px]"></i></span>Bills</button>
+                <button onclick="switchTab('credits')" data-tab="credits" class="mnav-btn flex flex-col items-center gap-1 py-2 text-[11px] font-bold text-slate-400"><span class="mni" style="--g1:#ffb3c4;--g2:#ee4f78"><i data-lucide="receipt" class="w-[17px] h-[17px]"></i></span>Credits</button>
+                <button onclick="switchTab('payments')" data-tab="payments" class="admin-only mnav-btn flex flex-col items-center gap-1 py-2 text-[11px] font-bold text-slate-400"><span class="mni" style="--g1:#a8ddff;--g2:#3a8bf2"><i data-lucide="credit-card" class="w-[17px] h-[17px]"></i></span>Payments</button>
             </div>
         </nav>
     </div>
@@ -2088,7 +2106,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v12.0';
+        const APP_VERSION = 'v12.1';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2555,6 +2573,7 @@
         }
 
         function refreshAll() {
+            requestAnimationFrame(moveMnavInd);
             renderApprovals();
             renderPlanBadges();
             if (currentTab === 'payments' && paymentsView === 'plan') renderPayPlan();
@@ -2685,6 +2704,18 @@
             setSetting('theme', document.documentElement.classList.contains('dark') ? 'light' : 'dark');
         }
 
+        // Phone menu bar: a highlight block slides to the open page
+        function moveMnavInd() {
+            const ind = document.getElementById('mnav-ind');
+            const grid = document.getElementById('mnav-grid');
+            const btn = grid && [...grid.querySelectorAll('.mnav-btn')].find(b => b.classList.contains('text-brand-600') && b.offsetParent);
+            if (!ind || !grid) return;
+            if (!btn) { ind.style.opacity = '0'; return; }
+            ind.style.opacity = '1';
+            ind.style.left = (btn.offsetLeft + 4) + 'px';
+            ind.style.width = (btn.offsetWidth - 8) + 'px';
+        }
+        window.addEventListener('resize', () => requestAnimationFrame(moveMnavInd));
         function switchTab(tabId) {
             if (isLookup() && tabId !== 'bills') tabId = 'bills';
             if (!isAdmin() && (tabId === 'payments' || tabId === 'settings')) { checkAdminAction(() => switchTab(tabId)); return; }
@@ -2702,6 +2733,7 @@
                 el.classList.toggle('dark:text-brand-400', on);
                 el.classList.toggle('text-slate-400', !on);
             });
+            requestAnimationFrame(moveMnavInd);
 
             const targetTab = document.getElementById(`tab-${tabId}`);
             const targetNav = document.getElementById(`nav-${tabId}`);
