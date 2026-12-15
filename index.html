@@ -2106,7 +2106,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v12.1';
+        const APP_VERSION = 'v12.2';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -4411,6 +4411,36 @@
             return rows;
         }
 
+        // Bill-wise ledger: each bill row carries its own payments and credit notes and its own balance
+        function billSettlements(billId) {
+            const pays = dbState.payments.filter(p => p.billId === billId).map(p => ({ kind: 'pay', date: p.date, amount: Number(p.amount) || 0, mode: p.mode, ref: p.reference, notes: p.notes }));
+            const cns = dbState.credits.filter(c => c.billId === billId).map(c => ({ kind: 'credit', date: c.date, amount: Number(c.amount) || 0, no: c.creditNo, reason: c.reason }));
+            return pays.concat(cns).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        }
+        function ledgerDisplayRows(txns) {
+            const shownBills = new Set(txns.filter(t => t.billId).map(t => t.billId));
+            const out = [];
+            txns.forEach(t => {
+                if (t.billId) {
+                    const b = dbState.bills.find(x => x.id === t.billId);
+                    const settles = billSettlements(t.billId);
+                    const paid = money(settles.reduce((s, x) => s + x.amount, 0));
+                    out.push(Object.assign({}, t, { settles, credit: paid, balance: b ? money(getBillBalance(b)) : t.balance, billBal: true }));
+                } else if (t.refBillId && shownBills.has(t.refBillId)) {
+                    return;   // shown inside its bill's row
+                } else {
+                    const rb = t.refBillId && dbState.bills.find(x => x.id === t.refBillId);
+                    out.push(Object.assign({}, t, { forBill: rb ? rb.billNo : '', balance: t.desc === 'Balance brought forward' ? t.balance : null }));
+                }
+            });
+            return out;
+        }
+        function settleLines(t) {
+            if (!t.settles || !t.settles.length) return '';
+            return `<div class="mt-1 space-y-0.5">${t.settles.map(x => x.kind === 'pay'
+                ? `<div class="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 flex items-start gap-1"><i data-lucide="check-circle-2" class="w-3 h-3 mt-0.5 shrink-0"></i><span>Paid ${formatCurrency(x.amount)} on ${formatDateDDMMYYYY(x.date)}${x.mode ? ' · ' + esc(x.mode) : ''}${x.ref ? ' · Ref ' + esc(x.ref) : ''}</span></div>`
+                : `<div class="text-[11px] font-medium text-purple-600 dark:text-purple-300 flex items-start gap-1"><i data-lucide="receipt" class="w-3 h-3 mt-0.5 shrink-0"></i><span>Credit note #${esc(x.no || '')} ${formatCurrency(x.amount)} on ${formatDateDDMMYYYY(x.date)}${x.reason ? ' · ' + esc(x.reason) : ''}</span></div>`).join('')}</div>`;
+        }
         function renderVendorLedger() {
             const adminView = currentUserRole === 'admin';
             const view = document.getElementById('vendor-ledger-view');
@@ -4428,7 +4458,9 @@
             if (ledgerBranch !== 'all' && !branches.includes(ledgerBranch)) ledgerBranch = 'all';
             const byBrand = ledgerBrand !== 'all' || ledgerBranch !== 'all' || ledgerStatus !== 'all';
             const filterName = [ledgerBranch !== 'all' ? branchShort(branchLabel(ledgerBranch)) || branchLabel(ledgerBranch) : '', ledgerBrand !== 'all' ? ledgerBrand : '', ledgerStatus !== 'all' ? (ledgerStatus === 'paid' ? 'Paid' : 'Unpaid') : ''].filter(Boolean).join(' · ');
-            const displayTxns = ledgerRowsForPeriod(vendor, ledgerFromDate, ledgerToDate);
+            const displayTxns = ledgerDisplayRows(ledgerRowsForPeriod(vendor, ledgerFromDate, ledgerToDate));
+            const totDebit = money(displayTxns.filter(t => t.billId).reduce((s, t) => s + (Number(t.debit) || 0), 0));
+            const totCredit = money(displayTxns.reduce((s, t) => s + (t.desc === 'Balance brought forward' ? 0 : Number(t.credit) || 0), 0));
             ledgerVisibleBillIds = [...new Set(displayTxns.filter(t => t.billId).map(t => t.billId))];
             [...ledgerSel].forEach(id => { if (!dbState.bills.some(b => b.id === id && b.vendorId === vendor.id)) ledgerSel.delete(id); });
             const closing = byBrand
@@ -4447,10 +4479,10 @@
                     <td class="p-3 text-slate-600 dark:text-slate-300 whitespace-nowrap" title="${esc(t.branch || '')}">${t.branch ? esc(branchShort(t.branch)) : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.invoice ? '#' + esc(t.invoice).replace(/\//g, '/<wbr>') : '-'}</td>
                     <td class="p-3 text-slate-600 dark:text-slate-300">${t.brands ? esc(t.brands) : '-'}</td>
-                    <td class="p-3 text-slate-900 dark:text-white font-medium">${esc(t.desc)}${t.billId ? (b => b ? ' ' + planPill(b) : '')(dbState.bills.find(x => x.id === t.billId)) : ''}</td>
+                    <td class="p-3 text-slate-900 dark:text-white font-medium">${esc(t.desc)}${t.forBill ? ` <span class="text-[11px] text-slate-400">for #${esc(t.forBill)}</span>` : ''}${t.billId ? (b => b ? ' ' + planPill(b) : '')(dbState.bills.find(x => x.id === t.billId)) : ''}${settleLines(t)}</td>
                     <td class="p-3 text-right text-slate-900 dark:text-white whitespace-nowrap">${t.debit ? formatCurrency(t.debit) : '-'}</td>
                     <td class="p-3 text-right text-emerald-600 whitespace-nowrap">${t.credit ? formatCurrency(t.credit) : '-'}</td>
-                    <td class="p-3 text-right font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</td>
+                    <td class="p-3 text-right font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}" data-v="${t.balance === null ? '' : t.balance}">${t.balance === null ? '<span class="text-slate-400">-</span>' : t.billBal && t.balance <= 0.009 ? '<span class="text-emerald-600">Paid</span>' : formatCurrency(t.balance)}</td>
                     <td class="p-3 text-center whitespace-nowrap">${ledgerBillActions(t)}</td>
                 </tr>
             `).join('');
@@ -4504,8 +4536,9 @@
                 <div class="sm:hidden divide-y divide-slate-100 dark:divide-slate-800">
                     ${displayTxns.length ? displayTxns.map(t => `
                     <div class="ledger-mrow px-4 py-3 text-xs ${rowTint(t)} ${ledgerSelectMode && t.billId && ledgerSel.has(t.billId) ? 'ledger-sel-row' : ''}">
-                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${ledgerBillCheckbox(t)}${dot(txStatus(t))}${esc(t.desc)}${t.billId ? (b => b ? ' ' + planPill(b) : '')(dbState.bills.find(x => x.id === t.billId)) : ''}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${formatCurrency(t.balance)}</span></div>
-                        <div class="flex justify-between gap-3 mt-0.5 text-[11px] text-slate-500"><span>${t.date ? formatDateDDMMYYYY(t.date) : '—'}${t.branch ? ' · ' + esc(branchShort(t.branch)) : ''}${t.invoice ? ' · #' + esc(t.invoice) : ''}${t.brands ? ' · ' + esc(t.brands) : ''}</span><span class="whitespace-nowrap ${t.credit ? 'text-emerald-600' : ''}">${t.debit ? '+' + formatCurrency(t.debit) : '−' + formatCurrency(t.credit)}</span></div>
+                        <div class="flex justify-between gap-3"><span class="font-semibold text-slate-900 dark:text-white">${ledgerBillCheckbox(t)}${dot(txStatus(t))}${esc(t.desc)}${t.forBill ? ` <span class="text-[11px] text-slate-400">for #${esc(t.forBill)}</span>` : ''}${t.billId ? (b => b ? ' ' + planPill(b) : '')(dbState.bills.find(x => x.id === t.billId)) : ''}</span><span class="font-bold whitespace-nowrap ${t.balance > 0 ? 'text-rose-600' : 'text-slate-900 dark:text-white'}">${t.billBal ? (t.balance > 0.009 ? formatCurrency(t.balance) + ' due' : '<span class="text-emerald-600">Paid</span>') : ''}</span></div>
+                        <div class="flex justify-between gap-3 mt-0.5 text-[11px] text-slate-500"><span>${t.date ? formatDateDDMMYYYY(t.date) : '—'}${t.branch ? ' · ' + esc(branchShort(t.branch)) : ''}${t.invoice ? ' · #' + esc(t.invoice) : ''}${t.brands ? ' · ' + esc(t.brands) : ''}</span><span class="whitespace-nowrap ${t.debit ? '' : 'text-emerald-600'}">${t.debit ? 'Bill ' + formatCurrency(t.debit) : '−' + formatCurrency(t.credit)}</span></div>
+                        ${settleLines(t)}
                         ${t.billId ? `<div class="mt-2 flex justify-end">${ledgerBillActions(t)}</div>` : ''}
                     </div>`).join('') : `<p class="p-6 text-center text-slate-400 text-xs">No transactions in the selected range</p>`}
                 </div>
@@ -4518,15 +4551,21 @@
                                 <th class="p-3 whitespace-nowrap">Invoice No.</th>
                                 <th class="p-3">Brands</th>
                                 <th class="p-3">Description</th>
-                                <th class="p-3 text-right whitespace-nowrap">Debit (+)</th>
-                                <th class="p-3 text-right whitespace-nowrap">Credit (-)</th>
-                                <th class="p-3 text-right">Balance</th>
+                                <th class="p-3 text-right whitespace-nowrap">Bill (+)</th>
+                                <th class="p-3 text-right whitespace-nowrap">Paid (-)</th>
+                                <th class="p-3 text-right whitespace-nowrap">Balance</th>
                                 <th class="p-3 text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                             ${rows || `<tr><td colspan="9" class="p-6 text-center text-slate-400">${byBrand ? 'No ' + esc(filterName) + ' entries in the selected date range' : 'No transactions recorded in the selected date range'}</td></tr>`}
                         </tbody>
+                        ${rows ? `<tfoot><tr class="bg-slate-50/70 dark:bg-slate-800/40 font-bold text-slate-900 dark:text-white">
+                            <td class="p-3" colspan="5">Total${byBrand ? ' · ' + esc(filterName) : ''}</td>
+                            <td class="p-3 text-right whitespace-nowrap">${formatCurrency(totDebit)}</td>
+                            <td class="p-3 text-right whitespace-nowrap text-emerald-600">${formatCurrency(totCredit)}</td>
+                            <td class="p-3 text-right whitespace-nowrap ${closing > 0 ? 'text-rose-600' : ''}">${formatCurrency(closing)}</td>
+                            <td class="p-3"></td></tr></tfoot>` : ''}
                     </table>
                 </div>
             `;
