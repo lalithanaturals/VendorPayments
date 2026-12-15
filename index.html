@@ -1799,6 +1799,10 @@
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Credit Note No *</label>
                         <input type="text" id="cNo" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="CN-001">
+                        <label class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer select-none">
+                            <input type="checkbox" id="cNoCnNo" onchange="toggleNoCnNo()" class="w-3.5 h-3.5 rounded text-brand-600 focus:ring-brand-500">
+                            No credit note number from vendor
+                        </label>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -2110,7 +2114,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v12.3';
+        const APP_VERSION = 'v12.4';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2464,6 +2468,7 @@
                 updateCreditBillsDropdown();
                 document.getElementById('cBillId').value = it.billId || '';
                 document.getElementById('cNo').value = it.creditNo;
+                setNoCnNo(it.noCnNo);
                 document.getElementById('cDate').value = it.date;
                 document.getElementById('cAmount').value = it.amount;
                 document.getElementById('cReason').value = it.reason || '';
@@ -2626,6 +2631,7 @@
             if (!m) return;
             m.classList.remove('hidden');
             if (modalId === 'billModal') setNoBillNo(false);
+            if (modalId === 'creditModal') setNoCnNo(false);
             if (modalId === 'billModal' || modalId === 'creditModal') {
                 approvingId = '';
                 const sb = document.getElementById(modalId === 'billModal' ? 'billSubmitBtn' : 'creditSubmitBtn');
@@ -3816,6 +3822,27 @@
             if (!cb || !inp) return;
             cb.checked = !!on; inp.readOnly = !!on; inp.classList.toggle('opacity-70', !!on);
         }
+        // Credit notes without a number: NCN-YYMMDD-1, -2 … (unique, so the duplicate check still works)
+        function nextNoCnNo(dateStr) {
+            const d = (dateStr || todayStr()).replace(/-/g, '').slice(2);
+            const prefix = `NCN-${d}-`;
+            const used = new Set(dbState.credits.map(c => String(c.creditNo)).concat(approvalList().map(a => String(a.item && a.item.creditNo))).filter(n => n.startsWith(prefix)));
+            let n = 1; while (used.has(prefix + n)) n++;
+            return prefix + n;
+        }
+        function setNoCnNo(on) {
+            const cb = document.getElementById('cNoCnNo'), inp = document.getElementById('cNo');
+            if (!cb || !inp) return;
+            cb.checked = !!on; inp.readOnly = !!on; inp.classList.toggle('opacity-70', !!on);
+        }
+        function toggleNoCnNo() {
+            const on = document.getElementById('cNoCnNo').checked;
+            const inp = document.getElementById('cNo');
+            if (on) inp.value = nextNoCnNo(document.getElementById('cDate').value);
+            else if (/^NCN-\d{6}-\d+$/.test(inp.value)) inp.value = '';
+            setNoCnNo(on);
+            if (!on) inp.focus();
+        }
         function updateBillFieldLock() {
             const form = document.getElementById('billForm');
             const dup = findDuplicateBill(document.getElementById('bVendorId').value, document.getElementById('bBillNo').value, document.getElementById('billId').value);
@@ -3958,6 +3985,7 @@
                 if (amount > bal) { showToast(isAdmin() ? `Linked bill balance is only ${formatCurrency(bal)}` : 'This is more than what is due on that bill. Check the amount, or choose "General Adjustment".', 'error'); return; }
             }
             const rec = { id, vendorId, creditNo, date, billId, branch, amount, reason };
+            if (document.getElementById('cNoCnNo')?.checked) rec.noCnNo = true;
             if (!editingId && (approvingId || needsApproval())) {
                 const ap = approvingId && approvalList().find(a => a.id === approvingId);
                 if (isAdmin() && ap) {
@@ -5785,6 +5813,7 @@
                 updateCreditBillsDropdown();
                 document.getElementById('cBillId').value = c.billId || '';
                 document.getElementById('cNo').value = c.creditNo;
+                setNoCnNo(c.noCnNo);
                 document.getElementById('cDate').value = c.date;
                 document.getElementById('cAmount').value = c.amount;
                 document.getElementById('cReason').value = c.reason || '';
