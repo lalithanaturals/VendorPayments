@@ -1682,6 +1682,10 @@
                         <label class="block text-[11px] font-semibold text-slate-500 mb-1">Bill / Invoice No *</label>
                         <input type="text" id="bBillNo" required class="w-full px-3 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs border-none focus:ring-2 focus:ring-brand-500 text-slate-900 dark:text-white" placeholder="INV-001">
                         <p id="bBillNoDupMsg" class="hidden mt-1 text-[11px] font-semibold text-rose-600">Already recorded for this vendor – enter a different number</p>
+                        <label class="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer select-none">
+                            <input type="checkbox" id="bNoBillNo" onchange="toggleNoBillNo()" class="w-3.5 h-3.5 rounded text-brand-600 focus:ring-brand-500">
+                            No bill number from vendor
+                        </label>
                     </div>
                 </div>
                 <div>
@@ -2106,7 +2110,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v12.2';
+        const APP_VERSION = 'v12.3';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2436,6 +2440,7 @@
                 const vs = document.getElementById('bVendorSearch');
                 if (vs) vs.value = (dbState.vendors.find(v => v.id === it.vendorId) || {}).name || '';
                 document.getElementById('bBillNo').value = it.billNo;
+                setNoBillNo(it.noBillNo);
                 document.getElementById('bBranch').value = it.branch || '';
                 renderBranchChips();
                 document.getElementById('bBillDate').value = it.billDate;
@@ -2620,6 +2625,7 @@
             const m = document.getElementById(modalId);
             if (!m) return;
             m.classList.remove('hidden');
+            if (modalId === 'billModal') setNoBillNo(false);
             if (modalId === 'billModal' || modalId === 'creditModal') {
                 approvingId = '';
                 const sb = document.getElementById(modalId === 'billModal' ? 'billSubmitBtn' : 'creditSubmitBtn');
@@ -3688,6 +3694,7 @@
             document.getElementById('billId').value = bill.id;
             document.getElementById('bVendorId').value = bill.vendorId;
             document.getElementById('bBillNo').value = bill.billNo;
+            setNoBillNo(bill.noBillNo);
             document.getElementById('bBranch').value = bill.branch || '';
             document.getElementById('bBillDate').value = bill.billDate;
             document.getElementById('bReceivedDate').value = bill.receivedDate;
@@ -3735,6 +3742,7 @@
             }
 
             const record = { id, vendorId, billNo, branch, brands, billDate, receivedDate, dueDate, amount, photo, notes };
+            if (document.getElementById('bNoBillNo')?.checked) record.noBillNo = true;
             if (!photo && editingPhotoKey && editingId) record.photoKey = editingPhotoKey;
             if (!editingId && (approvingId || needsApproval())) {
                 if (!photo && editingPhotoKey) record.photoKey = editingPhotoKey;
@@ -3788,10 +3796,30 @@
 
         // While the invoice number is a duplicate for this vendor, every other field
         // (and Save) is disabled – only Vendor, Invoice No and Cancel keep working.
+        // Vendors who give no bill number: the app makes one (NB-YYMMDD-1, -2 …), unique, so payments, credit notes and the duplicate check still work
+        function nextNoBillNo(dateStr) {
+            const d = (dateStr || todayStr()).replace(/-/g, '').slice(2);
+            const prefix = `NB-${d}-`;
+            const used = new Set(dbState.bills.map(b => String(b.billNo)).concat(approvalList().map(a => String(a.item && a.item.billNo))).filter(n => n.startsWith(prefix)));
+            let n = 1; while (used.has(prefix + n)) n++;
+            return prefix + n;
+        }
+        function toggleNoBillNo() {
+            const on = document.getElementById('bNoBillNo').checked;
+            const inp = document.getElementById('bBillNo');
+            if (on) { inp.value = nextNoBillNo(document.getElementById('bBillDate').value); inp.readOnly = true; inp.classList.add('opacity-70'); }
+            else { if (/^NB-\d{6}-\d+$/.test(inp.value)) inp.value = ''; inp.readOnly = false; inp.classList.remove('opacity-70'); inp.focus(); }
+            updateBillFieldLock();
+        }
+        function setNoBillNo(on) {
+            const cb = document.getElementById('bNoBillNo'), inp = document.getElementById('bBillNo');
+            if (!cb || !inp) return;
+            cb.checked = !!on; inp.readOnly = !!on; inp.classList.toggle('opacity-70', !!on);
+        }
         function updateBillFieldLock() {
             const form = document.getElementById('billForm');
             const dup = findDuplicateBill(document.getElementById('bVendorId').value, document.getElementById('bBillNo').value, document.getElementById('billId').value);
-            const keep = el => ['bVendorId', 'bVendorSearch', 'bBillNo', 'billId'].includes(el.id) || /cancelModal/.test(el.getAttribute('onclick') || '');
+            const keep = el => ['bVendorId', 'bVendorSearch', 'bBillNo', 'bNoBillNo', 'billId'].includes(el.id) || /cancelModal/.test(el.getAttribute('onclick') || '');
             form.querySelectorAll('input, select, textarea, button').forEach(el => { if (!keep(el)) el.disabled = !!dup; });
             form.classList.toggle('dup-locked', !!dup);
             syncVendorSearch();
