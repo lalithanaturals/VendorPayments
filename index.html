@@ -153,6 +153,36 @@
         html.neopop .skin-card.on { border-color: var(--Pfg) !important; box-shadow: 0 0 0 2px var(--Pfg), 4px 4px 0 2px #e5fe40 !important; }
         html.neopop :focus-visible { outline: 2px solid var(--Pat) !important; outline-offset: 2px; }
         html.neopop ::selection { background: #e5fe40; color: #0d0d0d; }
+        /* ---------- NeoPOP Glass: NeoPOP shapes, edges, fonts and lime/purple on frosted glass (follows Light / Dark) ---------- */
+        html.pop-glass.skin-neopop-light { --P0: transparent; --P1: rgba(255,255,255,.58); --P2: rgba(255,255,255,.42); --Pln: rgba(13,13,13,.22); --Phv: rgba(255,255,255,.75); --edge: #0d0d0d; --Pbte: #6a35ff; }
+        html.pop-glass.skin-neopop-dark { --P0: transparent; --P1: rgba(18,18,22,.55); --P2: rgba(255,255,255,.07); --Pln: rgba(255,255,255,.14); --Phv: rgba(255,255,255,.12); --edge: rgba(229,254,64,.75); --Pbte: #e5fe40; --Pbd: rgba(255,255,255,.22); }
+        html.pop-glass, html.pop-glass body { background-attachment: fixed !important; }
+        html.pop-glass.skin-neopop-light, html.pop-glass.skin-neopop-light body { background: radial-gradient(700px 500px at 0% 0%, rgba(229,254,64,.55), transparent 60%), radial-gradient(800px 600px at 100% 10%, rgba(106,53,255,.35), transparent 60%), radial-gradient(700px 600px at 20% 100%, rgba(6,194,112,.25), transparent 60%), radial-gradient(600px 500px at 95% 95%, rgba(58,139,242,.3), transparent 60%), linear-gradient(160deg, #f6f3ff 0%, #eef9ff 50%, #fbffe6 100%) !important; }
+        html.pop-glass.skin-neopop-dark, html.pop-glass.skin-neopop-dark body { background: radial-gradient(700px 500px at 0% 0%, rgba(106,53,255,.45), transparent 60%), radial-gradient(700px 500px at 100% 15%, rgba(229,254,64,.16), transparent 60%), radial-gradient(800px 700px at 30% 100%, rgba(6,194,112,.16), transparent 60%), linear-gradient(160deg, #0b0b10 0%, #0d0d0d 60%, #101018 100%) !important; }
+        html.pop-glass header, html.pop-glass aside, html.pop-glass nav.fixed { background: var(--P1) !important; -webkit-backdrop-filter: blur(22px) saturate(1.6) !important; backdrop-filter: blur(22px) saturate(1.6) !important; }
+        html.pop-glass .rounded-2xl.border, html.pop-glass .rounded-3xl.border, html.pop-glass .sheet, html.pop-glass .drp-pop, html.pop-glass .sel-bar-inner, html.pop-glass .bs-card, html.pop-glass .wl-card, html.pop-glass .rounded-xl.border, html.pop-glass #vendor-list-container > div {
+            -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+        html.pop-glass .rounded-2xl.border, html.pop-glass .rounded-3xl.border, html.pop-glass .sheet { background-color: var(--P1) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge) !important; }
+        html.pop-glass.skin-neopop-dark .rounded-2xl.border, html.pop-glass.skin-neopop-dark .rounded-3xl.border, html.pop-glass.skin-neopop-dark .sheet { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 1px 1px 0 var(--edge), 2px 2px 0 var(--edge), 3px 3px 0 var(--edge), 4px 4px 0 var(--edge), 0 0 30px -10px rgba(229,254,64,.35) !important; }
+        html.pop-glass .modal-overlay, html.pop-glass #welcome-pop, html.pop-glass #billsaved-pop { background: rgba(13,13,13,.22) !important; -webkit-backdrop-filter: blur(16px) saturate(1.4) !important; backdrop-filter: blur(16px) saturate(1.4) !important; }
+        html.pop-glass .bs-card, html.pop-glass .wl-card, html.pop-glass .drp-pop, html.pop-glass .sel-bar-inner { background: var(--P1) !important; }
+        html.pop-glass.skin-neopop-light .sel-bar-inner { background: rgba(255,255,255,.72) !important; }
+        html.pop-glass.skin-neopop-dark .sel-bar-inner, html.pop-glass.skin-neopop-dark .bs-card { background: rgba(18,18,22,.78) !important; }
+        html.pop-glass input:not([type=checkbox]):not([type=radio]):not([type=hidden]), html.pop-glass select, html.pop-glass textarea { background-color: var(--P2) !important; }
+        html.pop-glass.skin-neopop-light #vendor-list-container > div { background-color: rgba(255,255,255,.35) !important; }
+        html.pop-glass.skin-neopop-dark #vendor-list-container > div { background-color: rgba(255,255,255,.03) !important; }
+        html.pop-glass .bg-slate-50, html.pop-glass .bg-slate-100, html.pop-glass .dark\:bg-slate-800 { background-color: var(--P2) !important; }
+        html.pop-glass button.bg-brand-600, html.pop-glass a.bg-brand-600, html.pop-glass .plan-btn { box-shadow: 1px 1px 0 var(--Pbte), 2px 2px 0 var(--Pbte), 3px 3px 0 var(--Pbte), 4px 4px 0 var(--Pbte) !important; }
+        html.pop-glass.skin-neopop-dark button.bg-brand-600, html.pop-glass.skin-neopop-dark a.bg-brand-600 { background: #e5fe40 !important; color: #0d0d0d !important; }
+        html.pop-glass.skin-neopop-dark button.bg-brand-600 *, html.pop-glass.skin-neopop-dark a.bg-brand-600 * { color: #0d0d0d !important; }
+        html.pop-glass.skin-neopop-dark button.bg-brand-600, html.pop-glass.skin-neopop-dark a.bg-brand-600 { box-shadow: 1px 1px 0 #6a35ff, 2px 2px 0 #6a35ff, 3px 3px 0 #6a35ff, 4px 4px 0 #6a35ff !important; }
+        @media (hover: hover) {
+            html.pop-glass button.bg-brand-600:not(:disabled):hover, html.pop-glass a.bg-brand-600:hover { box-shadow: 1px 1px 0 var(--Pbte), 2px 2px 0 var(--Pbte), 3px 3px 0 var(--Pbte), 4px 4px 0 var(--Pbte), 5px 5px 0 var(--Pbte), 6px 6px 0 var(--Pbte) !important; }
+            html.pop-glass.skin-neopop-dark button.bg-brand-600:not(:disabled):hover { box-shadow: 1px 1px 0 #6a35ff, 2px 2px 0 #6a35ff, 3px 3px 0 #6a35ff, 4px 4px 0 #6a35ff, 5px 5px 0 #6a35ff, 6px 6px 0 #6a35ff !important; }
+        }
+        html.pop-glass #vendor-list-container > div.vendor-card-selected { background-color: rgba(106,53,255,.16) !important; background-image: none !important; border-left-color: #6a35ff !important; }
+        html.pop-glass.skin-neopop-dark #vendor-list-container > div.vendor-card-selected { background-color: rgba(106,53,255,.28) !important; border-left-color: #e5fe40 !important; }
+        html.pop-glass .plan-hero, html.pop-glass #bills-totals .bg-brand-600, html.pop-glass #credits-totals .bg-brand-600 { background: linear-gradient(135deg, rgba(106,53,255,.92), rgba(74,37,179,.92)) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
         /* ---------- Noir theme (from the Salary Book): matte black, gold accents, always dark ---------- */
         html.dark.skin-noir, html.dark.skin-noir body { background: radial-gradient(900px 520px at 85% -8%, #1e1c24 0, transparent 62%), radial-gradient(700px 420px at -10% 110%, #17161b 0, transparent 60%), #0b0b0d !important; background-attachment: fixed !important; }
         html.dark.skin-noir #app, html.dark.skin-noir main { background: transparent !important; }
@@ -653,7 +683,7 @@
             try { anim = (JSON.parse(localStorage.getItem('LN_PAYABLES_SETTINGS') || '{}') || {}).anim || 'full'; } catch (e) {}
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) anim = 'off';
             window.__spStart = performance.now();
-            try { var sk = localStorage.getItem('LN_PAYABLES_SKIN') || 'glass'; document.documentElement.classList.add('skin-' + sk); if (sk === 'noir' || sk === 'neopop-dark') document.documentElement.classList.add('dark'); if (sk.indexOf('neopop') === 0) document.documentElement.classList.add('neopop'); } catch (e) { document.documentElement.classList.add('skin-glass'); }
+            try { var sk = localStorage.getItem('LN_PAYABLES_SKIN') || 'glass'; document.documentElement.classList.add('skin-' + sk); if (sk === 'noir' || sk === 'neopop-dark') document.documentElement.classList.add('dark'); if (sk.indexOf('neopop') === 0) document.documentElement.classList.add('neopop'); if (sk === 'neopop-glass') document.documentElement.classList.add('pop-glass'); } catch (e) { document.documentElement.classList.add('skin-glass'); }
             if (anim !== 'off') document.getElementById('splash').classList.add('sp-play');
         })();
     </script>
@@ -1277,6 +1307,14 @@
                                             <span class="absolute right-1.5 top-1.5 w-3 h-3" style="background:#6a35ff"></span>
                                         </span>
                                         <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">NeoPOP Light</span>
+                                    </button>
+                                    <button type="button" data-skin="neopop-glass" onclick="setOrgSkin('neopop-glass')" class="skin-card rounded-xl border border-slate-200 dark:border-slate-700 p-1.5 text-left bg-white dark:bg-slate-800 cursor-pointer">
+                                        <span class="block h-12 relative overflow-hidden" style="background:radial-gradient(40px 30px at 15% 20%,#e5fe40,transparent 70%),radial-gradient(50px 40px at 90% 80%,#6a35ff,transparent 70%),linear-gradient(135deg,#f4f1ff,#e8f7ff);border:1px solid #0d0d0d">
+                                            <span class="absolute left-1.5 top-1.5 right-6 h-3" style="background:rgba(255,255,255,.55);border:1px solid #0d0d0d;box-shadow:2px 2px 0 #0d0d0d;backdrop-filter:blur(4px)"></span>
+                                            <span class="absolute left-1.5 bottom-1.5 w-8 h-3" style="background:#0d0d0d;box-shadow:1px 1px 0 #6a35ff,2px 2px 0 #6a35ff,3px 3px 0 #6a35ff"></span>
+                                            <span class="absolute right-1.5 top-1.5 w-3 h-3" style="background:#e5fe40;border:1px solid #0d0d0d"></span>
+                                        </span>
+                                        <span class="block mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 text-center">NeoPOP Glass</span>
                                     </button>
                                 </div>
                             </div>
@@ -2182,7 +2220,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v12.6';
+        const APP_VERSION = 'v12.7';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -5517,7 +5555,7 @@
             const html = document.documentElement;
             const sk = orgSkin();
             const dark = sk === 'noir' || sk === 'neopop-dark' || (sk !== 'neopop-light' && (appSettings.theme === 'dark' || (appSettings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)));
-            const pop = sk === 'neopop-dark' || sk === 'neopop-light';
+            const pop = sk === 'neopop-dark' || sk === 'neopop-light' || sk === 'neopop-glass';
             html.classList.toggle('neopop', pop);
             if (pop && !document.getElementById('neopop-fonts')) {
                 const l = document.createElement('link');
@@ -5530,11 +5568,14 @@
             try { localStorage.setItem('LN_PAYABLES_SKIN', skin); } catch (e) {}
             [...html.classList].filter(c => c.startsWith('skin-')).forEach(c => html.classList.remove(c));
             html.classList.add('skin-' + skin);
+            // NeoPOP Glass: NeoPOP's colours for the chosen light/dark mode, on frosted glass
+            html.classList.toggle('pop-glass', skin === 'neopop-glass');
+            if (skin === 'neopop-glass') html.classList.add(dark ? 'skin-neopop-dark' : 'skin-neopop-light');
             html.style.fontSize = { s: '14px', m: '16px', l: '18px' }[appSettings.textSize] || '16px';
             html.classList.toggle('anim-off', appSettings.anim === 'off');
             html.classList.toggle('anim-subtle', appSettings.anim === 'subtle');
             const accent = { classic: '#16a34a', glass: '#2563eb', ocean: '#2563eb', sunset: '#ea580c', lavender: '#7c3aed', teal: '#0d9488', rose: '#e11d48', noir: '#0b0b0d' }[skin] || '#16a34a';
-            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', skin === 'noir' ? '#0b0b0d' : skin === 'neopop-dark' ? '#0d0d0d' : skin === 'neopop-light' ? '#ffffff' : dark ? '#0f172a' : accent);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', skin === 'noir' ? '#0b0b0d' : skin === 'neopop-dark' ? '#0d0d0d' : skin === 'neopop-light' ? '#ffffff' : skin === 'neopop-glass' ? (dark ? '#0d0d0d' : '#f4f1ff') : dark ? '#0f172a' : accent);
         }
 
         // The style (Liquid Glass, Classic, Ocean …) is ONE setting for the whole business:
