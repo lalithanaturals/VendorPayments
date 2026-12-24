@@ -706,6 +706,7 @@
 
             <!-- Header Actions & Role Selector -->
             <div class="flex items-center gap-1.5 md:gap-3 shrink-0">
+                <span data-ln-update data-auto="0" class="text-slate-500 dark:text-slate-400"></span>
                 <button id="staff-chip" onclick="staffSignOut()" title="Sign out" class="hidden staff-chip items-center gap-1.5 px-2.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-semibold max-w-[110px]"><i data-lucide="user-round" class="w-4 h-4 shrink-0"></i><span id="staff-chip-name" class="truncate"></span><i data-lucide="log-out" class="w-3.5 h-3.5 shrink-0 opacity-70"></i></button>
                 <div id="role-switch" class="flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl text-xs">
                     <span class="hidden md:inline text-slate-400 font-medium">Role:</span>
@@ -2220,7 +2221,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v12.7';
+        const APP_VERSION = 'v12.8';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -8273,5 +8274,70 @@
         // ===== end shared =====
         
     </script>
+<script id="ln-update">
+/* LN app version + update check (Lalitha Naturals standard).
+   Shows "vX.Y" and a ⟳ button in the header slot <span data-ln-update></span>.
+   Checks on open, every 5 min and when the app comes back to the front;
+   when a newer version is on the website it asks to reload straight away.
+   Options on the slot: data-compact (button only, when the header already shows the
+   version), data-auto="0" (no automatic popup; the app has its own).
+   Version source: the page's own APP_VERSION / VERSION constant, or a JSON file
+   given in data-src on the slot (reads "version" or "latest"). */
+(function(){
+ var slot=document.querySelector('[data-ln-update]');
+ var src=slot&&slot.getAttribute('data-src'),auto=!(slot&&slot.getAttribute('data-auto')==='0'),compact=!!(slot&&slot.hasAttribute('data-compact'));
+ var RE=/\b(?:APP_VERSION|VERSION)\s*=\s*["'`]v?(\d+(?:\.\d+)*[\w.-]*)["'`]/;
+ function own(){var s=document.scripts;for(var i=0;i<s.length;i++){var m=RE.exec(s[i].textContent||'');if(m)return m[1]}return ''}
+ var cur=(slot&&slot.getAttribute('data-version'))||own();
+ if(!cur)return;
+ function num(v){return String(v||'').replace(/^v/i,'').split(/[.-]/).map(function(n){return parseInt(n,10)||0})}
+ function newer(a,b){a=num(a);b=num(b);for(var i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false}
+ var css=document.createElement('style');css.textContent=
+ '.lnu{display:inline-flex;align-items:center;gap:4px;font:600 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;vertical-align:middle}'+
+ '.lnu .lnu-v{opacity:.8;letter-spacing:.02em}.lnu-c .lnu-v{display:none}'+
+ '.lnu button{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid currentColor;border-radius:6px;opacity:.85;color:inherit}'+
+ '.lnu button:hover{opacity:1}.lnu button:focus-visible{outline:2px solid currentColor;outline-offset:2px}'+
+ '.lnu button svg{width:14px;height:14px}.lnu.spin button svg{animation:lnuS 1s linear infinite}.lnu.has button{background:#f59e0b;border-color:#f59e0b;color:#111;opacity:1}'+
+ '@keyframes lnuS{to{transform:rotate(360deg)}}'+
+ '.lnu-float{position:fixed;left:10px;bottom:10px;z-index:2147483000;background:rgba(17,17,20,.85);color:#fff;padding:4px 6px 4px 9px;border-radius:8px}'+
+ '.lnu-bg{position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}'+
+ '.lnu-box{background:#fff;color:#111418;max-width:360px;width:100%;padding:22px;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}'+
+ '.lnu-box h3{margin:0 0 6px;font-size:19px}.lnu-box p{margin:0 0 16px;color:#4b5563}.lnu-box .r{display:flex;gap:8px;justify-content:flex-end}'+
+ '.lnu-box button{font:600 14px system-ui,sans-serif;padding:10px 16px;border-radius:8px;border:1px solid #d1d5db;background:#fff;color:#111;cursor:pointer}'+
+ '.lnu-box button.go{background:#111418;color:#fff;border-color:#111418}';
+ document.head.appendChild(css);
+ var box=slot||document.createElement('span');
+ if(!slot){box.className='lnu-float';document.body.appendChild(box)}
+ box.classList.add('lnu');if(compact)box.classList.add('lnu-c');
+ box.innerHTML='<span class="lnu-v">v'+String(cur).replace(/^v/i,'')+'</span><button type="button" title="Check for update" aria-label="Check for update"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>';
+ var btn=box.querySelector('button'),latest=null,last=0,snooze=0,open=false;
+ function remote(){
+  var u=src?src:location.pathname;
+  return fetch(u+(u.indexOf('?')<0?'?':'&')+'lnu='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return src?r.json():r.text()}).then(function(d){
+   if(src)return d&&(d.version||d.latest);var m=RE.exec(d);return m&&m[1]})}
+ function modal(title,text,update){if(open)return;open=true;var bg=document.createElement('div');bg.className='lnu-bg';
+  bg.innerHTML='<div class="lnu-box" role="dialog" aria-modal="true"><h3></h3><p></p><div class="r">'+(update?'<button class="later">Later</button><button class="go">Reload now</button>':'<button class="go">OK</button>')+'</div></div>';
+  bg.querySelector('h3').textContent=title;bg.querySelector('p').textContent=text;document.body.appendChild(bg);
+  function close(){bg.remove();open=false}
+  bg.querySelector('.go').onclick=update?reload:close;var l=bg.querySelector('.later');if(l)l.onclick=function(){snooze=Date.now()+30*60000;close()};
+  bg.querySelector('.go').focus()}
+ function reload(){var go=function(){location.replace(location.pathname+'?v='+encodeURIComponent(latest||Date.now())+location.hash)};
+  var jobs=[];try{if(navigator.serviceWorker)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}))}catch(e){}
+  try{if(window.caches)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+  Promise.all(jobs).then(go,go);setTimeout(go,2500)}
+ function check(manual){
+  if(!/^https?:/.test(location.protocol))return;if(!manual&&(document.hidden||Date.now()-last<60000))return;last=Date.now();
+  if(manual)box.classList.add('spin');
+  remote().then(function(v){box.classList.remove('spin');if(!v)throw 0;
+   if(newer(v,cur)){latest=v;box.classList.add('has');btn.title='Update available: v'+String(v).replace(/^v/i,'');
+    if(manual||(auto&&Date.now()>snooze))modal('Update available','Version '+String(v).replace(/^v/i,'')+' is ready. You are using '+String(cur).replace(/^v/i,'')+'. Reload now to get it — your data stays as it is.',true)}
+   else if(manual)modal('You’re up to date','You have the latest version, '+String(cur).replace(/^v/i,'')+'.',false)
+  }).catch(function(){box.classList.remove('spin');if(manual)modal('Could not check','Check your internet connection and try again.',false)})}
+ btn.onclick=function(e){if(e)e.stopPropagation();latest&&newer(latest,cur)?modal('Update available','Version '+String(latest).replace(/^v/i,'')+' is ready. Reload now to get it.',true):check(true)};
+ if(/[?&]v=/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+ setTimeout(function(){check(false)},2500);setInterval(function(){check(false)},5*60000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false)});window.addEventListener('online',function(){check(false)});
+})();
+</script>
 </body>
 </html>
