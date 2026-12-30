@@ -2221,7 +2221,7 @@
 
     <script>
         const STORAGE_KEY = 'LALITHA_NATURALS_PAYABLES_V8';
-        const APP_VERSION = 'v12.8';
+        const APP_VERSION = 'v12.9';
         // Your Google Sheet backup link (not secret – the secret word, typed once per phone, protects it)
         const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxImjPGaw5Udi0AXDky_2Mb5n55OKArSKOuSK98HESVu6fnxPMIIShhjqnNG2WmcH7s/exec';
         const DEFAULT_BRANDS = ['Lalitha Naturals'];
@@ -2487,7 +2487,7 @@
                 if (i >= 0) dbState[list][i] = item; else dbState[list].push(item);
                 dbState.approvals = approvalList().filter(a => a.id !== ap.id);
             })) return false;
-            notifyRecord(ap.kind, item, false, { verb: 'approved' });
+            // No email on approval: the owner approved it, so they already know
             return true;
         }
         function approveEntry(apId) {
